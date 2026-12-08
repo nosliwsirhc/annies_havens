@@ -85,13 +85,15 @@ const svg = (g: keyof typeof glyphs) =>
     // Screen readers hear the result; the visible "Copied" badge is decorative.
     const status = root.querySelector<HTMLElement>('[data-share-status]');
     let sayTimer: number | undefined;
+    let sayFrame = 0;
     const say = (text: string) => {
       if (!status) return;
       // Clear first and set on the next frame, so the same message is
       // announced again on a second click.
       window.clearTimeout(sayTimer);
+      cancelAnimationFrame(sayFrame);
       status.textContent = '';
-      requestAnimationFrame(() => {
+      sayFrame = requestAnimationFrame(() => {
         status.textContent = text;
         sayTimer = window.setTimeout(() => { status.textContent = ''; }, 1800);
       });

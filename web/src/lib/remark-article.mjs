@@ -73,13 +73,16 @@ function buildFigure(attrs) {
     .split(',')
     .map((w) => Number(w.trim()))
     .filter((w) => Number.isFinite(w) && w > 0);
+  // Only a relative path is Astro's to optimize; a /public path or a URL is a
+  // plain <img>, and Astro's own `widths`/`sizes` would be invalid HTML there.
+  const local = !/^(\/|[a-z]+:)/i.test(src);
   const img = {
     type: 'image',
     url: src,
     alt,
     data: {
       hProperties: {
-        ...(widthList.length ? { widths: widthList, sizes: '(max-width: 760px) 100vw, 720px' } : {}),
+        ...(local && widthList.length ? { widths: widthList, sizes: '(max-width: 760px) 100vw, 720px' } : {}),
         loading: 'lazy',
         decoding: 'async',
       },
