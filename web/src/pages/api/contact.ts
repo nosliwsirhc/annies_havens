@@ -108,7 +108,8 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
     return json({ ok: false, error: `Your ${FIELD_LABELS[tooLong]} is too long. Please shorten it and try again.` }, 422);
   }
   // Someone thinking about fostering is asked what the Safe Harbours
-  // recruitment form asks: full name, email, phone, and closest city or region.
+  // recruitment form asks: full name, email, phone, and closest city or
+  // region; the message is optional for them.
   const fosterParent = role === FOSTER_PARENT_ROLE;
   const missing: string[] = [];
   if (!first) missing.push('your first name');
@@ -123,7 +124,7 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
     missing.push('an email or phone number');
   }
   if (!role) missing.push('what brings you here');
-  if (!message) missing.push('a message');
+  if (!message && !fosterParent) missing.push('a message');
   if (missing.length) {
     return json({ ok: false, error: `Please include ${missing.join(', ')}.` }, 422);
   }
@@ -135,7 +136,7 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
     `Phone: ${phone || '(not provided)'}\n` +
     `I am a: ${role}\n` +
     `Closest city or region: ${region || '(not provided)'}\n\n` +
-    `${message}\n`;
+    `${message || '(no message)'}\n`;
 
   // 3) Send via Resend. The visitor's answer depends only on this email.
   const sending = emailInquiry(first, last, email, text);

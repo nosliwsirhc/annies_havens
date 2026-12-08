@@ -19,15 +19,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x0000000000000000
 <div class="form-card" id="form-card">
   <form class="contact" id="contact-form" novalidate data-phone={site.phone}>
     <Heading>Send Us a Message</Heading>
-    <p class="sub">Fields marked <span class="req" aria-hidden="true">*</span> are required. For most messages an email or a phone number is fine. If you're thinking about fostering, we ask for both, so a member of our team can reach you.</p>
-    <div class="frow">
-      <div class="field"><label for="f-first">First name <span class="req" aria-hidden="true">*</span></label><input id="f-first" name="first" required aria-required="true" /><div class="errmsg" id="err-first" role="alert">Required</div></div>
-      <div class="field"><label for="f-last">Last name <span class="opt" id="opt-last">(optional)</span><span class="req" id="req-last" aria-hidden="true" hidden>*</span></label><input id="f-last" name="last" autocomplete="family-name" /><div class="errmsg" id="err-last" role="alert">{FIELD_TOO_LONG}</div></div>
-    </div>
-    <div class="frow">
-      <div class="field"><label for="f-email">Email <span class="opt" id="opt-email">(email or phone)</span><span class="req" id="req-email" aria-hidden="true" hidden>*</span></label><input id="f-email" name="email" type="email" aria-required="true" autocomplete="email" /><div class="errmsg" id="err-email" role="alert">Enter a valid email</div></div>
-      <div class="field"><label for="f-phone">Phone <span class="opt" id="opt-phone">(email or phone)</span><span class="req" id="req-phone" aria-hidden="true" hidden>*</span></label><input id="f-phone" name="phone" type="tel" aria-required="true" autocomplete="tel" /><div class="errmsg" id="err-phone" role="alert">Required</div></div>
-    </div>
+    <p class="sub">Fields marked <span class="req" aria-hidden="true">*</span> are required. For most messages an email or a phone number is fine. If you're thinking about fostering, we'll ask for a little more, so a member of our team can reach you.</p>
     <div class="field"><label for="f-role">I am a… <span class="req" aria-hidden="true">*</span></label>
       <select id="f-role" name="role" required aria-required="true">
         <option value="">Select one</option>
@@ -39,8 +31,16 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x0000000000000000
       </select>
       <div class="errmsg" id="err-role" role="alert">Please choose one</div>
     </div>
+    <div class="frow">
+      <div class="field"><label for="f-first">First name <span class="req" aria-hidden="true">*</span></label><input id="f-first" name="first" required aria-required="true" autocomplete="given-name" /><div class="errmsg" id="err-first" role="alert">Required</div></div>
+      <div class="field"><label for="f-last">Last name <span class="opt" id="opt-last">(optional)</span><span class="req" id="req-last" aria-hidden="true" hidden>*</span></label><input id="f-last" name="last" autocomplete="family-name" /><div class="errmsg" id="err-last" role="alert">{FIELD_TOO_LONG}</div></div>
+    </div>
+    <div class="frow">
+      <div class="field"><label for="f-email">Email <span class="opt" id="opt-email">(email or phone)</span><span class="req" id="req-email" aria-hidden="true" hidden>*</span></label><input id="f-email" name="email" type="email" aria-required="true" autocomplete="email" /><div class="errmsg" id="err-email" role="alert">Enter a valid email</div></div>
+      <div class="field"><label for="f-phone">Phone <span class="opt" id="opt-phone">(email or phone)</span><span class="req" id="req-phone" aria-hidden="true" hidden>*</span></label><input id="f-phone" name="phone" type="tel" aria-required="true" autocomplete="tel" /><div class="errmsg" id="err-phone" role="alert">Required</div></div>
+    </div>
     <div class="field"><label for="f-region">Closest major city or region <span class="opt" id="opt-region">(optional)</span><span class="req" id="req-region" aria-hidden="true" hidden>*</span></label><input id="f-region" name="region" autocomplete="address-level2" /><div class="errmsg" id="err-region" role="alert">Required</div></div>
-    <div class="field"><label for="f-msg">Message <span class="req" aria-hidden="true">*</span></label><textarea id="f-msg" name="msg" placeholder="How can we help?" required aria-required="true"></textarea><div class="errmsg" id="err-msg" role="alert">Please add a short message</div></div>
+    <div class="field"><label for="f-msg">Message <span class="opt" id="opt-msg" hidden>(optional)</span><span class="req" id="req-msg" aria-hidden="true">*</span></label><textarea id="f-msg" name="msg" placeholder="How can we help?" aria-required="true"></textarea><div class="errmsg" id="err-msg" role="alert">Please add a short message</div></div>
     <div class="cf-turnstile" data-sitekey={siteKey} data-size="flexible"></div>
     <button type="submit" id="submit-btn" class="btn btn-coral" style="width:100%;justify-content:center;padding:15px;margin-top:16px">Submit Message</button>
     <p class="form-error" id="form-error" role="alert"></p>
@@ -60,7 +60,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x0000000000000000
   } from '../lib/form';
 
   // Every field, in the order errors are shown and focused.
-  const FIELDS = ['first', 'last', 'email', 'phone', 'role', 'region', 'msg'];
+  const FIELDS = ['role', 'first', 'last', 'email', 'phone', 'region', 'msg'];
 
   const form = document.getElementById('contact-form') as HTMLFormElement | null;
   if (form) {
@@ -105,7 +105,8 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x0000000000000000
     };
 
     // Someone thinking about fostering is asked what the Safe Harbours
-    // recruitment form asks: last name, email, phone and region all required.
+    // recruitment form asks: last name, email, phone and region required, the
+    // message optional.
     const fosterParent = () => val('role') === FOSTER_PARENT_ROLE;
 
     const errorsFor = () => {
@@ -128,7 +129,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x0000000000000000
       if (!val('role')) errs.role = 'Please choose one';
       if (val('region').length > FIELD_MAX_LENGTH) errs.region = FIELD_TOO_LONG;
       else if (fp && !val('region')) errs.region = 'Required';
-      if (!val('msg')) errs.msg = 'Please add a short message';
+      if (!val('msg')) { if (!fp) errs.msg = 'Please add a short message'; }
       else if (val('msg').length > MESSAGE_MAX_LENGTH) errs.msg = MESSAGE_TOO_LONG;
       return errs;
     };
@@ -138,11 +139,11 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x0000000000000000
     const updateContactReq = () => {
       const fp = fosterParent();
       const emailFilled = !!val('email'), phoneFilled = !!val('phone');
-      const mark = (name: string, required: boolean, hint: boolean) => {
+      const mark = (name: string, required: boolean, hint: boolean, star = required && fp) => {
         const opt = document.getElementById('opt-' + name);
-        const star = document.getElementById('req-' + name);
+        const req = document.getElementById('req-' + name);
         if (opt) opt.hidden = !hint;
-        if (star) star.hidden = !fp;
+        if (req) req.hidden = !star;
         document.getElementById('f-' + name)?.setAttribute('aria-required', required ? 'true' : 'false');
       };
       mark('last', fp, !fp);
@@ -151,6 +152,8 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x0000000000000000
       // counts as required, until the other is filled in.
       mark('email', fp || !phoneFilled, !fp && !phoneFilled);
       mark('phone', fp || !emailFilled, !fp && !emailFilled);
+      // The message is the reverse: required except for foster parents.
+      mark('msg', !fp, fp, !fp);
     };
 
     // Submit stays enabled (#25): pressing it with problems shows every error
@@ -186,12 +189,16 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x0000000000000000
           setErr(name, '');
         }
         clearFormError();
-        // Clear other fields' errors once they no longer apply (filling in
-        // email or phone can resolve the other's "Enter an email or phone
-        // number"; choosing another "I am a…" makes last name and region
-        // optional again), but never one that still does, such as an invalid
-        // email next to a valid phone.
-        (['last', 'email', 'phone', 'region'] as const).forEach((n) => { if (!errorsFor()[n]) setErr(n, ''); });
+        // Clear other fields' errors once they no longer apply or now read
+        // differently (filling in email or phone can resolve the other's
+        // "Enter an email or phone number"; choosing another "I am a…"
+        // changes which fields are required). One that still applies as
+        // shown stays, such as an invalid email next to a valid phone; a
+        // changed one is shown again on blur or submit.
+        (['last', 'email', 'phone', 'region', 'msg'] as const).forEach((n) => {
+          const now = errorsFor()[n];
+          if (!now || !isShowing(n, now)) setErr(n, '');
+        });
         refresh();
       })
     );

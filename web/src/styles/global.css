@@ -38,10 +38,11 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 /* Anchor targets and focused fields (#contact, FAQ topics, policy sections)
-   land below the sticky 78px header instead of under it. Only inside <main>:
+   land below the sticky 78px header instead of under it (main itself is the
+   skip link's target). Only inside <main>:
    on the page as a whole it would also apply to the header's own buttons and
    scroll the page up whenever one of them gets focus. */
-main [id], main :focus { scroll-margin-top: 96px; }
+main, main [id], main :focus { scroll-margin-top: 96px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
