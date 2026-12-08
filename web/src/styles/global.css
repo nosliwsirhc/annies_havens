@@ -27,16 +27,21 @@
   --shadow: 0 14px 40px -22px rgba(27, 42, 56, 0.45);
   --r: 14px;
 
-  --font-body: "Mulish", system-ui, -apple-system, sans-serif;
-  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+  /* Self-hosted through Astro's Fonts API (astro.config.mjs); each variable
+     already includes its fallback fonts. */
+  --font-body: var(--font-mulish);
+  --font-serif: var(--font-fraunces);
 
   --wrap: 1200px;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-/* Anchor targets (#contact, FAQ topics, policy sections) land below the
-   sticky 78px header instead of under it. */
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 96px; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+/* Anchor targets and focused fields (#contact, FAQ topics, policy sections)
+   land below the sticky 78px header instead of under it. Only inside <main>:
+   on the page as a whole it would also apply to the header's own buttons and
+   scroll the page up whenever one of them gets focus. */
+main [id], main :focus { scroll-margin-top: 96px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
@@ -53,7 +58,9 @@ body {
 h1, h2, h3 { font-family: var(--font-serif); line-height: 1.12; letter-spacing: -0.015em; font-weight: 800; }
 .serif { font-family: var(--font-serif); }
 a { color: inherit; text-decoration: none; }
-img { display: block; max-width: 100%; }
+/* height:auto lets each image's CSS shape (aspect-ratio) win over its
+   width/height attributes, which then only reserve space while it loads. */
+img { display: block; max-width: 100%; height: auto; }
 
 :focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; border-radius: 4px; }
 
@@ -852,7 +859,7 @@ form.contact .sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 22px
 
 /* ---- figure (::figure) ---- */
 .article-figure { margin: 2em 0; }
-.article-figure picture { display: block; }
+.article-figure-media { display: block; }
 .article-figure img {
   width: 100%; height: auto; display: block;
   border-radius: var(--r); box-shadow: var(--shadow);

@@ -1,6 +1,16 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
+import { Image } from 'astro:assets';
+import durhamcasLogo from '../assets/images/durhamcas-logo.jpg';
+import facsNiagaraLogo from '../assets/images/facs-niagara-logo.jpg';
+import waterloofacsLogo from '../assets/images/waterloofacs-logo.jpg';
+import hamiltonCfsLogo from '../assets/images/hamilton-cfs-logo.jpg';
+import kawarthaHaliburtonLogo from '../assets/images/kawartha-haliburton-logo.jpg';
+import nativechildLogo from '../assets/images/nativechild-logo.jpg';
+import simcoeMuskokaFamilyConnexionsLogo from '../assets/images/simcoe-muskoka-family-connexions-logo.jpg';
+import yorkCasLogo from '../assets/images/york-cas-logo.jpg';
+import nunavutLogo from '../assets/images/nunavut-logo.jpg';
 import ReadMore from '../components/ReadMore.astro';
 import { site } from '../data/site';
 
@@ -12,15 +22,15 @@ const readMore = [
   { href: '/contact-us', label: 'Contact Us' },
 ];
 const partners = [
-  { logo: '/images/durhamcas-logo.jpg', name: 'Durham Children’s Aid Society', desc: 'Protecting children across the Durham Region community since 1905.' },
-  { logo: '/images/facs-niagara-logo.jpg', name: 'Family and Children’s Services Niagara', desc: 'One of Niagara’s largest child and family organizations, serving the region since 1898.' },
-  { logo: '/images/waterloofacs-logo.jpg', name: 'Family & Children’s Services of the Waterloo Region', desc: 'Works with families and communities to protect and care for children across Waterloo.' },
-  { logo: '/images/hamilton-cfs-logo.jpg', w: 100, h: 98, name: 'Hamilton Child and Family Supports', desc: 'A not-for-profit focused on the well-being and protection of children since 1894.' },
-  { logo: '/images/kawartha-haliburton-logo.jpg', name: 'Kawartha-Haliburton Children’s Aid Society', desc: 'A child-protection agency safeguarding children from harm across Kawartha and Haliburton.' },
-  { logo: '/images/nativechild-logo.jpg', name: 'Native Child and Family Services of Toronto', desc: 'A leader in Native human services, serving Toronto’s urban Indigenous community since 1986.' },
-  { logo: '/images/simcoe-muskoka-family-connexions-logo.jpg', name: 'Simcoe Muskoka Family Connexions', desc: 'The integrated child and family services agency for Simcoe County and Muskoka.' },
-  { logo: '/images/york-cas-logo.jpg', name: 'York Region Children’s Aid Society', desc: 'Works to keep families together and build safe, strong communities across York Region.' },
-  { logo: '/images/nunavut-logo.jpg', name: 'Nunavut Department of Family Services', desc: 'Responsible for children and family services across Nunavut.' },
+  { logo: durhamcasLogo, name: 'Durham Children’s Aid Society', desc: 'Protecting children across the Durham Region community since 1905.' },
+  { logo: facsNiagaraLogo, name: 'Family and Children’s Services Niagara', desc: 'One of Niagara’s largest child and family organizations, serving the region since 1898.' },
+  { logo: waterloofacsLogo, name: 'Family & Children’s Services of the Waterloo Region', desc: 'Works with families and communities to protect and care for children across Waterloo.' },
+  { logo: hamiltonCfsLogo, name: 'Hamilton Child and Family Supports', desc: 'A not-for-profit focused on the well-being and protection of children since 1894.' },
+  { logo: kawarthaHaliburtonLogo, name: 'Kawartha-Haliburton Children’s Aid Society', desc: 'A child-protection agency safeguarding children from harm across Kawartha and Haliburton.' },
+  { logo: nativechildLogo, name: 'Native Child and Family Services of Toronto', desc: 'A leader in Native human services, serving Toronto’s urban Indigenous community since 1986.' },
+  { logo: simcoeMuskokaFamilyConnexionsLogo, name: 'Simcoe Muskoka Family Connexions', desc: 'The integrated child and family services agency for Simcoe County and Muskoka.' },
+  { logo: yorkCasLogo, name: 'York Region Children’s Aid Society', desc: 'Works to keep families together and build safe, strong communities across York Region.' },
+  { logo: nunavutLogo, name: 'Nunavut Department of Family Services', desc: 'Responsible for children and family services across Nunavut.' },
 ];
 ---
 <BaseLayout
@@ -38,7 +48,7 @@ const partners = [
       <div class="logo-grid">
         {partners.map((p) => (
           <article class="partner reveal">
-            <img src={p.logo} alt={`${p.name} logo`} width={p.w ?? 150} height={p.h ?? 150} loading="lazy" decoding="async" />
+            <Image src={p.logo} alt={`${p.name} logo`} height={52} densities={[1, 2]} loading="lazy" />
             <h3>{p.name}</h3>
             <p>{p.desc}</p>
           </article>

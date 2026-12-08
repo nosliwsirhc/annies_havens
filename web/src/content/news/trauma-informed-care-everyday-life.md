@@ -4,7 +4,7 @@ description: Trauma-informed care helps adults understand behaviour through safe
 date: 2026-04-30
 author: Annie's Havens
 kicker: Trauma-Informed Care
-image: /images/carousel1
+image: ../../assets/images/carousel1.jpg
 imageAlt: A family of four walking together and holding hands along a sidewalk.
 ---
 
@@ -71,7 +71,7 @@ These questions do not excuse unsafe behaviour. They help adults respond in a wa
 
 ## What Trauma-Informed Care Looks Like at Home
 
-::figure{src="/images/about-slider-image-2" alt="A caregiver holding a small child, the two looking at each other against a cloudy mountain sky." caption="Safety is built in ordinary moments: a calm voice, a small choice, a chance to try again." width="1920" height="620" widths="640,1024,1440" formats="avif,webp"}
+::figure{src="../../assets/images/about-slider-image-2.jpg" alt="A caregiver holding a small child, the two looking at each other against a cloudy mountain sky." caption="Safety is built in ordinary moments: a calm voice, a small choice, a chance to try again." widths="640,1024,1440"}
 
 Trauma-informed care is often discussed in professional language, but much of it happens in ordinary moments.
 

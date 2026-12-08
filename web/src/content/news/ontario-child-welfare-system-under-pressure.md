@@ -4,7 +4,7 @@ description: Ontario's child welfare system is facing placement shortages and mo
 date: 2026-04-02
 author: Annie's Havens
 kicker: Child Welfare
-image: /images/special-needs-group
+image: ../../assets/images/special-needs-group.jpg
 imageAlt: A group of young adults with developmental disabilities smiling together outdoors.
 ---
 
@@ -104,7 +104,7 @@ This is one of the reasons Annie's Havens has always had a particular focus on c
 
 ## What Helps Children and Families
 
-::figure{src="/images/carousel2" alt="A mother and father walking outdoors holding hands with their two young children." caption="A stronger circle of support around a child starts well before a crisis." width="1920" height="1280" widths="640,1024,1440" formats="avif,webp"}
+::figure{src="../../assets/images/carousel2.jpg" alt="A mother and father walking outdoors holding hands with their two young children." caption="A stronger circle of support around a child starts well before a crisis." widths="640,1024,1440"}
 
 The pressure in Ontario's child welfare system will not be solved by one program, one agency, or one kind of placement. OACAS has said that addressing inadequate access to timely and appropriate out-of-home care requires work across [levels of government, ministries, provincial partners, community organizations, and service providers](https://www.oacas.org/2024/09/oacas-responds-to-ontario-ombudsmans-investigation/).
 

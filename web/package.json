@@ -9,7 +9,8 @@
     "build": "astro build",
     "check": "astro check",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "cf-types": "wrangler types --include-runtime=false"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.8",

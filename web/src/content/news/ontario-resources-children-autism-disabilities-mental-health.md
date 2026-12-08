@@ -4,7 +4,7 @@ description: A practical starting guide for Ontario families and caregivers look
 date: 2026-03-12
 author: Annie's Havens
 kicker: Family Resources
-image: /images/about-slider-image-1
+image: ../../assets/images/about-slider-image-1.jpg
 imageAlt: A smiling child outdoors with a caregiver close by on a sunny day.
 ---
 

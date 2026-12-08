@@ -84,10 +84,17 @@ const svg = (g: keyof typeof glyphs) =>
 
     // Screen readers hear the result; the visible "Copied" badge is decorative.
     const status = root.querySelector<HTMLElement>('[data-share-status]');
+    let sayTimer: number | undefined;
     const say = (text: string) => {
       if (!status) return;
-      status.textContent = text;
-      setTimeout(() => { status.textContent = ''; }, 1800);
+      // Clear first and set on the next frame, so the same message is
+      // announced again on a second click.
+      window.clearTimeout(sayTimer);
+      status.textContent = '';
+      requestAnimationFrame(() => {
+        status.textContent = text;
+        sayTimer = window.setTimeout(() => { status.textContent = ''; }, 1800);
+      });
     };
 
     const copyBtn = root.querySelector<HTMLButtonElement>('.share-copy');

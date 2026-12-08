@@ -1,10 +1,12 @@
 ---
+import { Image } from 'astro:assets';
 import { site, nav } from '../data/site';
+import logo from '../assets/images/logo-300-300.png';
 ---
 <header class="site-header">
   <div class="wrap nav">
     <a class="brand" href="/">
-      <img src="/images/logo-300-300.png" alt="" width="44" height="44" />
+      <Image src={logo} alt="" width={44} height={44} densities={[1, 2]} loading="eager" />
       <span>
         <b>{site.name}</b>
         <span class="sub">{site.tagline}</span>
@@ -85,15 +87,17 @@ import { site, nav } from '../data/site';
       drawer.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden';
       drawer.querySelector<HTMLElement>('.drawer-close')?.focus();
     };
-    // `restore` is false when a link closes the menu, since the page changes.
+    // `restore` is false when a link closes the menu, since the page changes
+    // (except the phone link, which stays on this page).
     const close = (restore = true) => {
       if (!isOpen()) return;
       drawer.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); document.body.style.overflow = '';
-      if (restore) btn.focus();
+      // The button is in the sticky header, so it's on screen: don't scroll.
+      if (restore) btn.focus({ preventScroll: true });
     };
     btn.addEventListener('click', open);
     drawer.querySelectorAll('[data-close]').forEach((el) =>
-      el.addEventListener('click', () => close(!(el instanceof HTMLAnchorElement))),
+      el.addEventListener('click', () => close(!(el instanceof HTMLAnchorElement) || el.protocol === 'tel:')),
     );
     document.addEventListener('keydown', (e) => {
       if (!isOpen()) return;

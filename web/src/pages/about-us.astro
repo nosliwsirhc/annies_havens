@@ -1,6 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Picture from '../components/Picture.astro';
+import { Picture, Image, getImage } from 'astro:assets';
+import hildaWilson from '../assets/images/hilda-wilson.jpg';
+import chrisWilson from '../assets/images/chris-wilson.jpg';
+import jamieMoreau from '../assets/images/jamie-moreau.jpg';
+import annie from '../assets/images/annie.jpg';
+import aboutSliderImage3 from '../assets/images/about-slider-image-3.jpg';
 import ReadMore from '../components/ReadMore.astro';
 import CtaBand from '../components/CtaBand.astro';
 
@@ -13,10 +18,13 @@ const readMore = [
 ];
 
 const leadership = [
-  { img: '/images/hilda-wilson.jpg', name: 'Hilda Wilson', role: 'Co-founder' },
-  { img: '/images/chris-wilson.jpg', name: 'Christopher Wilson', role: 'Executive Director' },
-  { img: '/images/jamie-moreau.jpg', name: 'Jamie Moreau', role: "Director of Children's Services" },
+  { img: hildaWilson, name: 'Hilda Wilson', role: 'Co-founder' },
+  { img: chrisWilson, name: 'Christopher Wilson', role: 'Executive Director' },
+  { img: jamieMoreau, name: 'Jamie Moreau', role: "Director of Children's Services" },
 ];
+// The video's poster is a plain URL, so it is made with getImage().
+const poster = await getImage({ src: annie, format: 'jpg' });
+
 const team = [
   { name: 'Oksana Fedan', role: 'Director of Service Development' },
   { name: 'Alexis McNeil', role: 'Compliance Manager' },
@@ -34,10 +42,8 @@ const team = [
 >
   <div class="page-banner">
     <Picture
-      base="/images/about-slider-image-3"
+      src={aboutSliderImage3}
       alt="A foster family"
-      width={1920}
-      height={600}
       formats={['avif', 'webp']}
       widths={[640, 1024, 1440, 1920]}
       sizes="100vw"
@@ -56,7 +62,7 @@ const team = [
   <section class="pad bg-warm">
     <div class="wrap story">
       <div class="story-media reveal">
-        <video controls preload="none" poster="/images/annie.jpg">
+        <video controls preload="none" poster={poster.src}>
           <source src="/video/annie-wilson.mp4" type="video/mp4" />
         </video>
         <p class="vid-cap">Annie Wilson, 1985-1997</p>
@@ -91,7 +97,7 @@ const team = [
       <div class="team-grid">
         {leadership.map((p) => (
           <div class="person reveal">
-            <img src={p.img} alt={p.name} width="300" height="300" loading="lazy" decoding="async" />
+            <Image src={p.img} alt={p.name} widths={[360, 640]} sizes="(max-width: 600px) 100vw, 360px" loading="lazy" />
             <div class="nm">{p.name}</div>
             <div class="role">{p.role}</div>
           </div>

@@ -2,7 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
-import Picture from '../../components/Picture.astro';
+import { Picture, getImage } from 'astro:assets';
 import ReadMore from '../../components/ReadMore.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import ShareButtons from '../../components/ShareButtons.astro';
@@ -23,7 +23,9 @@ const fmt = (d: Date) =>
 const words = post.body?.trim().split(/\s+/).length ?? 0;
 const readingTime = Math.max(1, Math.round(words / 200));
 
-const hasHero = Boolean(post.data.image);
+const hero = post.data.image;
+// Shared links show a 1200px jpg of the hero (what social sites expect).
+const ogImage = hero ? (await getImage({ src: hero, width: 1200, format: 'jpg' })).src : undefined;
 
 const readMore = [
   { href: '/news', label: 'All News' },
@@ -35,18 +37,15 @@ const readMore = [
 <BaseLayout
   title={`${post.data.title} | Annie's Havens`}
   description={post.data.description}
-  ogImage={post.data.image ? `${post.data.image}.jpg` : undefined}
+  ogImage={ogImage}
 >
-  {hasHero ? (
+  {hero ? (
     <header class="article-hero">
       <div class="article-hero-media">
         <Picture
-          base={post.data.image!}
+          src={hero}
           alt={post.data.imageAlt ?? post.data.title}
-          width={1440}
-          height={760}
           formats={['avif', 'webp']}
-          fallback="jpg"
           widths={[640, 1024, 1440, 1920]}
           sizes="100vw"
           loading="eager"
@@ -73,7 +72,7 @@ const readMore = [
   <section class="pad article-section">
     <div class="wrap">
       <article class="prose article-body">
-        {!hasHero && (
+        {!hero && (
           <p class="article-byline standalone">
             <span>{fmt(post.data.date)}</span>
             <span class="sep" aria-hidden="true">&bull;</span>

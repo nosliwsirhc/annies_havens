@@ -1,0 +1,11 @@
+// Cloudflare Worker settings. The @astrojs/cloudflare adapter adds the entry
+// point and static assets at build time (dist/server/wrangler.json, which CI
+// deploys). Runtime secrets are set on the Worker, not here (see README).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "annies-havens-web",
+  // The Workers runtime version the site is tested against. Cloudflare's
+  // advice is to pin it and move it on purpose; without it, the adapter used
+  // whatever date the installed wrangler shipped with.
+  "compatibility_date": "2026-11-10"
+}

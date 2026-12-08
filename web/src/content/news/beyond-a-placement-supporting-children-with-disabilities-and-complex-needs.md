@@ -4,7 +4,7 @@ description: Children with disabilities and complex needs need more than a safe 
 date: 2026-05-21
 author: Annie's Havens
 kicker: Complex Needs
-image: /images/carousel3
+image: ../../assets/images/carousel3.jpg
 imageAlt: An adult's open hand with a small child's hand resting on top of it.
 ---
 
@@ -111,7 +111,7 @@ Caregivers should not have to prove exhaustion before support arrives. Respite, 
 
 ## Belonging Is Part of Care
 
-::figure{src="/images/about-slider-image-3" alt="An adult and a young child reading a picture book together on a couch at home." caption="Belonging is ordinary: friends, routines, play, and a place in family life." width="1920" height="621" widths="640,1024,1440" formats="avif,webp"}
+::figure{src="../../assets/images/about-slider-image-3.jpg" alt="An adult and a young child reading a picture book together on a couch at home." caption="Belonging is ordinary: friends, routines, play, and a place in family life." widths="640,1024,1440"}
 
 Children with disabilities and complex needs are sometimes discussed only in terms of risk, services, or deficits. That can make it easy to forget the ordinary things children need: friends, routines, school life, birthdays, play, privacy, hobbies, culture, identity, and a sense of belonging.
 

@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import cloudflare from '@astrojs/cloudflare';
 import { unified } from '@astrojs/markdown-remark';
@@ -25,11 +25,38 @@ export default defineConfig({
   // inline elements on separate lines (e.g. the byline's date / bullet /
   // author spans). Keep the HTML-aware behaviour the templates were written for.
   compressHTML: true,
-  // Images are pre-generated files in public/images (avif/webp sizes plus one
-  // jpg), referenced directly, so nothing is transformed: 'passthrough' needs
-  // no sharp and no Cloudflare Images binding on the Worker.
-  adapter: cloudflare({ imageService: 'passthrough' }),
+  // Images live in src/assets and go through astro:assets (<Picture>, <Image>,
+  // getImage, Markdown images). 'compile' makes every size and format with
+  // sharp at build time; the Worker serves the results as static files, so it
+  // needs no Cloudflare Images binding.
+  adapter: cloudflare({ imageService: 'compile' }),
   integrations: [sitemap()],
+  // Fonts are downloaded from Google at build time and served from the site
+  // itself, so a visit never contacts Google before the analytics choice.
+  // Astro also makes size-matched fallback fonts to reduce layout shift.
+  // Same faces as the old Google Fonts link: Fraunces with its optical-size
+  // axis (opsz 9-144) for headings, Mulish 400-800 for body text.
+  fonts: [
+    {
+      name: 'Fraunces',
+      cssVariable: '--font-fraunces',
+      provider: fontProviders.google(),
+      weights: ['400 900'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Georgia', 'Times New Roman', 'serif'],
+      options: { experimental: { variableAxis: { opsz: [[9, 144]] } } },
+    },
+    {
+      name: 'Mulish',
+      cssVariable: '--font-mulish',
+      provider: fontProviders.google(),
+      weights: ['400 800'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['system-ui', '-apple-system', 'sans-serif'],
+    },
+  ],
   prefetch: { prefetchAll: true },
   // Vite 8 (Astro 7) raised its default browser target to Safari 16.4. For
   // CSS that lets the minifier rewrite `@media (max-width: 520px)` as
