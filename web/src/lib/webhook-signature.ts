@@ -1,4 +1,6 @@
-// Checks that a webhook request really came from Resend. Resend signs its
+// Standard Webhooks signatures (https://www.standardwebhooks.com), the scheme
+// Svix uses. Checks that a webhook request really came from Resend, and signs
+// the enquiries the site sends to FileDrop (lib/filedrop.ts). Resend signs its
 // webhooks the Svix way (https://docs.svix.com/receiving/verifying-payloads/how-manual):
 // - the signed text is `${svix-id}.${svix-timestamp}.${raw body}`;
 // - the key is the base64 part of the endpoint's `whsec_...` signing secret;
@@ -12,14 +14,21 @@ const TOLERANCE_SECONDS = 5 * 60;
 const fromBase64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
 // Throws if the secret itself is malformed: a configuration error, not a bad request.
-export async function importWebhookKey(secret: string): Promise<CryptoKey> {
+export async function importWebhookKey(secret: string, use: 'verify' | 'sign' = 'verify'): Promise<CryptoKey> {
   return crypto.subtle.importKey(
     'raw',
     fromBase64(secret.trim().replace(/^whsec_/, '')),
     { name: 'HMAC', hash: 'SHA-256' },
     false,
-    ['verify'],
+    [use],
   );
+}
+
+// The `webhook-signature` value for a request we send: `v1,<base64 HMAC-SHA256>`
+// of `${id}.${timestamp}.${body}`. Sign the exact body text that is sent.
+export async function signWebhook(key: CryptoKey, id: string, timestamp: number, body: string): Promise<string> {
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${id}.${timestamp}.${body}`)));
+  return `v1,${btoa(String.fromCharCode(...mac))}`;
 }
 
 // Whether the request carries a current signature made with this key.

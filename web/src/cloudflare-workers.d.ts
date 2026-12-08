@@ -11,5 +11,8 @@ declare module 'cloudflare:workers' {
     // Delivery alerts (src/pages/api/resend-events.ts).
     RESEND_WEBHOOK_SECRET?: string;
     ALERT_TO?: string;
+    // Inquiries sent to FileDrop (src/lib/filedrop.ts). Off while the key is unset.
+    FILEDROP_ENQUIRY_KEY?: string;
+    FILEDROP_URL?: string;
   };
 }

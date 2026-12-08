@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { readBody } from '../../lib/read-body';
+import { DEFAULT_CONTACT_TO, DEFAULT_FROM, SOURCE, alertRecipients, resendApiKey, sendEmail } from '../../lib/resend';
 import { importWebhookKey, isSignedWebhook } from '../../lib/webhook-signature';
 
 // Resend posts email events here (a webhook set up in the Resend dashboard).
@@ -14,18 +15,7 @@ export const prerender = false;
 // Event payloads are a few kilobytes.
 const MAX_BODY_BYTES = 256 * 1024;
 
-// Each email the site sends carries a `source` tag, which tells an event what
-// it is about, and which address hears about a failure:
-// - an inquiry (contact.ts): ALERT_TO gets an alert, with the inquiry in it;
-// - an alert: CONTACT_TO gets a notice that alerts are failing;
-// - that notice: nobody can be emailed, so only the Worker log says so.
-// No kind of email is alerted on by its own kind, so a broken address can't
-// start a loop.
-const SOURCE = { inquiry: 'contact-form', alert: 'delivery-alert', notice: 'delivery-alert-notice' } as const;
-
 const SUPPRESSIONS = 'https://resend.com/emails/suppressions';
-const DEFAULT_CONTACT_TO = 'recruitment@annieshavens.ca';
-const DEFAULT_FROM = "Annie's Havens <noreply@annieshavens.ca>";
 
 type Details = Record<string, unknown>;
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
@@ -71,7 +61,8 @@ const ALERTS: Record<string, { title: string; happened: string; what: string; to
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
-// Resend's log is the only other copy of a lost email.
+// Resend's log is the only other copy of a lost email (besides FileDrop, once
+// FILEDROP_ENQUIRY_KEY is set).
 const KEEP = 'Resend keeps emails for a limited time (30 days on the current plan), so copy out anything you need today.';
 
 // Today's date in Toronto, as YYYY-MM-DD.
@@ -113,35 +104,9 @@ async function readEmailText(apiKey: string, emailId: string): Promise<string | 
   }
 }
 
-// Send through Resend; true once it is accepted. Resend refuses a reused
-// idempotency key with a different body (409 invalid_idempotent_request): an
-// email with that key already went out, so that counts as sent too.
-async function send(apiKey: string, idempotencyKey: string, email: Record<string, unknown>): Promise<boolean> {
-  try {
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json', 'idempotency-key': idempotencyKey },
-      body: JSON.stringify(email),
-      signal: AbortSignal.timeout(10000),
-    });
-    if (res.ok) return true;
-    const name = await res
-      .json()
-      .then((body) => str((body as Details | null)?.name))
-      .catch(() => '');
-    if (res.status === 409 && name === 'invalid_idempotent_request') return true;
-    // Status and error name only: the body can echo the email, which is personal data.
-    console.error(`[resend-events] Resend refused the email: HTTP ${res.status}${name ? ` (${name})` : ''}`);
-    return false;
-  } catch (err) {
-    console.error('[resend-events] Could not reach Resend:', err instanceof Error ? err.message : err);
-    return false;
-  }
-}
-
 export const POST: APIRoute = async ({ request }) => {
   const secret = env.RESEND_WEBHOOK_SECRET;
-  const alertTo = (env.ALERT_TO ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  const alertTo = alertRecipients();
   if (!secret || !alertTo.length) {
     // 500 so Resend retries and shows the failures on the webhook's page.
     console.error('[resend-events] RESEND_WEBHOOK_SECRET or ALERT_TO is not set on the Worker.');
@@ -208,7 +173,7 @@ export const POST: APIRoute = async ({ request }) => {
     (reason ? `Reason: ${reason}\n` : '') +
     (emailId ? `In Resend: https://resend.com/emails/${emailId}\n` : '');
 
-  const apiKey = env.RESEND_TOKEN ?? env.RESEND_API_KEY;
+  const apiKey = resendApiKey();
   // The email the event is about: the lost inquiry, or for a failed alert, the
   // alert (which holds the inquiry). Only this site's own emails are read back
   // and forwarded; the webhook covers the whole Resend account.
@@ -267,13 +232,13 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ ok: false, error: 'Not configured.' }, 500);
   }
 
-  const accepted = await send(apiKey, outgoing.idempotencyKey, {
+  const accepted = await sendEmail(apiKey, outgoing.idempotencyKey, {
     from: env.CONTACT_FROM ?? DEFAULT_FROM,
     to: outgoing.to,
     subject: outgoing.subject,
     text: outgoing.text,
     tags: [{ name: 'source', value: outgoing.source }],
-  });
+  }, '[resend-events]');
   // 502 so Resend retries later.
   return accepted ? json({ ok: true }) : json({ ok: false, error: 'Alert not sent.' }, 502);
 };
