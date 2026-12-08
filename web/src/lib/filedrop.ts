@@ -55,10 +55,19 @@ function enquiryBody(inquiry: Inquiry): string {
   return JSON.stringify({ type, data });
 }
 
+const isJson = (res: Response) => (res.headers.get('content-type') ?? '').toLowerCase().includes('json');
+
+// Let go of an answer's body without reading it, so it doesn't hold a
+// connection. A body that already broke off doesn't matter here.
+const discard = (res: Response) => res.body?.cancel().catch(() => {});
+
 // FileDrop's error answers are application/problem+json with a `code`. Only a
 // plain short code is kept, so nothing the visitor typed reaches the log.
 async function problemCode(res: Response): Promise<string> {
-  if (!(res.headers.get('content-type') ?? '').includes('json')) return '';
+  if (!isJson(res)) {
+    await discard(res);
+    return '';
+  }
   try {
     const code = ((await res.json()) as { code?: unknown } | null)?.code;
     return typeof code === 'string' && /^[\w.:-]{1,64}$/.test(code) ? code : '';
@@ -108,10 +117,17 @@ async function post(url: string, secret: string, inquiry: Inquiry): Promise<Fail
         redirect: 'manual',
         signal: AbortSignal.timeout(Math.min(ATTEMPT_TIMEOUT_MS, left)),
       });
-      // 201 new, 200 already received.
+      // 201 new, 200 already received, both JSON. Any other success is not
+      // FileDrop (FILEDROP_URL points somewhere else), so it isn't trusted.
       if (res.ok) {
-        await res.body?.cancel();
-        return null;
+        const filed = (res.status === 200 || res.status === 201) && isJson(res);
+        await discard(res);
+        if (filed) return null;
+        console.error(`${LOG} HTTP ${res.status} from FILEDROP_URL is not an answer from FileDrop.`);
+        return {
+          reason: `The address in FILEDROP_URL answered HTTP ${res.status}, which is not an answer from FileDrop.`,
+          todo: `Check FILEDROP_URL on the annies-havens-web Worker: it should be FileDrop's address, such as https://<FileDrop host>, with no path. Enter the inquiry in FileDrop by hand.`,
+        };
       }
       const code = await problemCode(res);
       console.error(`${LOG} FileDrop answered HTTP ${res.status}${code ? ` (${code})` : ''} on attempt ${attempt + 1}.`);
