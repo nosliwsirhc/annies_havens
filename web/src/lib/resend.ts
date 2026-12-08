@@ -1,4 +1,5 @@
 // Sending the site's own notices (delivery alerts, FileDrop alerts) through Resend.
+import { env } from 'cloudflare:workers';
 
 // Every email the site sends carries a `source` tag, which tells
 // api/resend-events.ts what a failed email was about, and who hears of it:
@@ -11,6 +12,12 @@ export const SOURCE = { inquiry: 'contact-form', alert: 'delivery-alert', notice
 
 export const DEFAULT_CONTACT_TO = 'recruitment@annieshavens.ca';
 export const DEFAULT_FROM = "Annie's Havens <noreply@annieshavens.ca>";
+
+// The Resend API key. Accept either name; `RESEND_TOKEN` is what's set on the Worker.
+export const resendApiKey = () => env.RESEND_TOKEN ?? env.RESEND_API_KEY;
+
+// Where alerts go: ALERT_TO, one address or several separated by commas.
+export const alertRecipients = () => (env.ALERT_TO ?? '').split(',').map((s) => s.trim()).filter(Boolean);
 
 // Send through Resend; true once it is accepted. Resend refuses a reused
 // idempotency key with a different body (409 invalid_idempotent_request): an

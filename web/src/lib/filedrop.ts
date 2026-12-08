@@ -1,8 +1,8 @@
 // Sends each contact-form inquiry to FileDrop, the agency's records system,
 // which keeps it and files it under Annie's Havens. The email to the
 // recruitment mailbox (api/contact.ts) stays the safety net: this runs after
-// it, whether or not it was sent, in the background, and never changes the
-// visitor's answer.
+// alongside it, whether or not it is sent, in the background, and never
+// changes the visitor's answer.
 //
 // It is off until FILEDROP_ENQUIRY_KEY is set on the Worker; then
 // FILEDROP_URL is needed too. FileDrop's contract (its
@@ -11,7 +11,7 @@
 // webhook-id on every retry (FileDrop files each id once), a fresh timestamp
 // and signature on every attempt.
 import { env } from 'cloudflare:workers';
-import { DEFAULT_FROM, SOURCE, sendEmail } from './resend';
+import { DEFAULT_FROM, SOURCE, alertRecipients, resendApiKey, sendEmail } from './resend';
 import { importWebhookKey, signWebhook } from './webhook-signature';
 
 const PATH = '/api/website/enquiries';
@@ -43,11 +43,13 @@ type KeepAlive = (work: Promise<unknown>) => void;
 // holding anything the visitor typed.
 type Failure = { reason: string; todo: string };
 
-// The JSON FileDrop expects. Empty fields are left out.
+// The JSON FileDrop expects. Empty fields are left out. FileDrop refuses text
+// holding a null character, which nobody types, so it is dropped.
 function enquiryBody(inquiry: Inquiry): string {
   const data: Record<string, string> = {};
   for (const key of ['first', 'last', 'email', 'phone', 'role', 'message'] as const) {
-    if (inquiry[key]) data[key] = inquiry[key];
+    const value = inquiry[key].replaceAll('\0', '');
+    if (value) data[key] = value;
   }
   const type = inquiry.role === FOSTER_PARENT_ROLE ? 'enquiry.foster_parent' : 'enquiry.contact';
   return JSON.stringify({ type, data });
@@ -150,17 +152,25 @@ function refused(status: number, code: string): Failure {
 // Email ALERT_TO that an inquiry didn't reach FileDrop, with the inquiry, so
 // it can be entered by hand. Tagged as a delivery alert, so if this email is
 // lost too, api/resend-events.ts tells CONTACT_TO instead.
-async function alert(failure: Failure, inquiryText: string, emailSent: boolean): Promise<void> {
-  const apiKey = env.RESEND_TOKEN ?? env.RESEND_API_KEY;
-  const alertTo = (env.ALERT_TO ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+async function alert(failure: Failure, inquiryText: string, emailSent: Promise<boolean>): Promise<void> {
+  const apiKey = resendApiKey();
+  const alertTo = alertRecipients();
   if (!apiKey || !alertTo.length) {
     console.error(`${LOG} Could not send the alert: RESEND_TOKEN or ALERT_TO is not set on the Worker.`);
     return;
   }
+  // The email usually finished long ago; don't let a hung one hold the alert.
+  const sent = await Promise.race([emailSent, sleep(3_000).then(() => null)]);
+  const emailLine =
+    sent === true
+      ? 'sent, so it has this inquiry too.'
+      : sent === false
+        ? 'NOT sent either. This alert is the only copy of the inquiry.'
+        : 'still sending when this alert was written. Check the recruitment mailbox for it.';
   const text =
     `An inquiry from the website's contact form did not reach FileDrop.\n\n` +
     `What happened: ${failure.reason}\n` +
-    `The email to the recruitment mailbox: ${emailSent ? 'sent, so it has this inquiry too.' : 'NOT sent either. This alert is the only copy of the inquiry.'}\n\n` +
+    `The email to the recruitment mailbox: ${emailLine}\n\n` +
     `What to do: ${failure.todo}\n\n` +
     `The inquiry:\n\n${inquiryText}`;
   const accepted = await sendEmail(
@@ -178,7 +188,7 @@ async function alert(failure: Failure, inquiryText: string, emailSent: boolean):
   if (!accepted) console.error(`${LOG} The alert was not sent.`);
 }
 
-async function forward(inquiry: Inquiry, inquiryText: string, emailSent: boolean): Promise<void> {
+async function forward(inquiry: Inquiry, inquiryText: string, emailSent: Promise<boolean>): Promise<void> {
   const secret = env.FILEDROP_ENQUIRY_KEY?.trim();
   if (!secret) return;
   let failure: Failure | null;
@@ -202,9 +212,14 @@ async function forward(inquiry: Inquiry, inquiryText: string, emailSent: boolean
 }
 
 // Send the inquiry to FileDrop in the background, if it is set up.
-// `inquiryText` is the inquiry as the recruitment email shows it, for the
-// alert. Never throws.
-export function forwardToFileDrop(keepAlive: KeepAlive | undefined, inquiry: Inquiry, inquiryText: string, emailSent: boolean) {
+// `inquiryText` is the inquiry as the recruitment email shows it, and
+// `emailSent` whether that email went out, both for the alert. Never throws.
+export function forwardToFileDrop(
+  keepAlive: KeepAlive | undefined,
+  inquiry: Inquiry,
+  inquiryText: string,
+  emailSent: Promise<boolean>,
+) {
   if (!env.FILEDROP_ENQUIRY_KEY?.trim()) return;
   const work = forward(inquiry, inquiryText, emailSent).catch((err) => {
     console.error(`${LOG} Unexpected error:`, err instanceof Error ? err.message : err);

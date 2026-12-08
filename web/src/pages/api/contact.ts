@@ -5,6 +5,7 @@ import type { APIRoute } from 'astro';
 // src/cloudflare-workers.d.ts).
 import { env } from 'cloudflare:workers';
 import { forwardToFileDrop } from '../../lib/filedrop';
+import { DEFAULT_CONTACT_TO, DEFAULT_FROM, SOURCE, resendApiKey } from '../../lib/resend';
 import { FIELD_MAX_LENGTH, MESSAGE_MAX_LENGTH, MESSAGE_TOO_LONG, isValidEmail, isValidPhone } from '../../lib/form';
 import { readBody } from '../../lib/read-body';
 
@@ -125,21 +126,26 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
     `${message}\n`;
 
   // 3) Send via Resend. The visitor's answer depends only on this email.
-  const reply = await emailInquiry(first, last, email, text);
+  const sending = emailInquiry(first, last, email, text);
 
-  // 4) Then, whether or not the email went out, send the inquiry to FileDrop
-  // in the background (off until FILEDROP_ENQUIRY_KEY is set). It never
-  // changes the answer.
-  forwardToFileDrop(keepAlive(locals), { first, last, email, phone, role, message }, text, reply.ok);
+  // 4) Send the inquiry to FileDrop too, whether or not the email goes out
+  // (off until FILEDROP_ENQUIRY_KEY is set). It runs in the background and
+  // never changes the answer. It starts now rather than after the email, so
+  // it still runs if Resend hangs and the visitor gives up waiting.
+  forwardToFileDrop(
+    keepAlive(locals),
+    { first, last, email, phone, role, message },
+    text,
+    sending.then((reply) => reply.ok).catch(() => false),
+  );
 
-  return reply;
+  return sending;
 };
 
 async function emailInquiry(first: string, last: string, email: string, text: string): Promise<Response> {
-  // Accept either name; `RESEND_TOKEN` is what's set on the Worker.
-  const apiKey = env.RESEND_TOKEN ?? env.RESEND_API_KEY;
-  const to = env.CONTACT_TO ?? 'recruitment@annieshavens.ca';
-  const from = env.CONTACT_FROM ?? "Annie's Havens <noreply@annieshavens.ca>";
+  const apiKey = resendApiKey();
+  const to = env.CONTACT_TO ?? DEFAULT_CONTACT_TO;
+  const from = env.CONTACT_FROM ?? DEFAULT_FROM;
   if (!apiKey) {
     if (import.meta.env.DEV) {
       console.warn('[contact] No RESEND_TOKEN set, skipping send (dev only).');
@@ -160,7 +166,7 @@ async function emailInquiry(first: string, last: string, email: string, text: st
         subject: `New inquiry from ${first} ${last}`.trim(),
         text,
         // Tells api/resend-events.ts that a failure is a lost inquiry.
-        tags: [{ name: 'source', value: 'contact-form' }],
+        tags: [{ name: 'source', value: SOURCE.inquiry }],
       }),
     });
     if (!res.ok) {

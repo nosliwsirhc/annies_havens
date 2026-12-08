@@ -10,7 +10,7 @@ The whole site lives in [`web/`](./web).
 
 - **[Astro 7](https://astro.build/)** with static output, deployed to **Cloudflare Workers** through `@astrojs/cloudflare` 14. Pages are served from the Worker's static assets. Two API routes run in the Worker itself:
   - `web/src/pages/api/contact.ts`, the contact form. It checks **Cloudflare Turnstile**, validates the fields, and sends the inquiry through **Resend** to `recruitment@annieshavens.ca`.
-    After the email, whether or not it was sent, the route also sends the inquiry to **FileDrop**, the agency's records system, in the background (`web/src/lib/filedrop.ts`), once `FILEDROP_ENQUIRY_KEY` is set. The request is signed with Standard Webhooks headers and retried for up to about 17 seconds. If FileDrop never takes it, `ALERT_TO` gets an email with the inquiry. The visitor's answer depends only on the email.
+    Alongside the email, whether or not it is sent, the route also sends the inquiry to **FileDrop**, the agency's records system, in the background (`web/src/lib/filedrop.ts`), once `FILEDROP_ENQUIRY_KEY` is set. The request is signed with Standard Webhooks headers and retried for up to about 17 seconds. If FileDrop never takes it, `ALERT_TO` gets an email with the inquiry. The visitor's answer depends only on the email.
   - `web/src/pages/api/resend-events.ts`, delivery alerts. Resend posts a webhook here when a site email bounces, fails, is suppressed or is reported as spam. The route then emails `ALERT_TO` with the lost inquiry.
 - **GA4** analytics, loaded only after the visitor accepts the cookie banner.
 - News articles are Markdown files in `web/src/content/news/` (an Astro content collection).
@@ -59,7 +59,7 @@ Resend answers a send to a suppressed address with a success, so the form says "
 1. In the [Resend dashboard](https://resend.com/emails), check each email's status.
 2. Under **Emails > Suppressions**, remove the address once it accepts mail again.
 3. Under **Webhooks**, check the endpoint's delivery log.
-4. Copy out anything you need promptly. Resend keeps emails for 30 days on the current plan, and nothing else stores inquiries.
+4. Copy out anything you need promptly. Resend keeps emails for 30 days on the current plan. Unless FileDrop is set up (`FILEDROP_ENQUIRY_KEY`), nothing else stores inquiries.
 
 If an alert itself can't be delivered, the `CONTACT_TO` mailbox gets one notice a day saying that alerts are failing.
 

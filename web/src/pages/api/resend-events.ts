@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { readBody } from '../../lib/read-body';
-import { DEFAULT_CONTACT_TO, DEFAULT_FROM, SOURCE, sendEmail } from '../../lib/resend';
+import { DEFAULT_CONTACT_TO, DEFAULT_FROM, SOURCE, alertRecipients, resendApiKey, sendEmail } from '../../lib/resend';
 import { importWebhookKey, isSignedWebhook } from '../../lib/webhook-signature';
 
 // Resend posts email events here (a webhook set up in the Resend dashboard).
@@ -61,7 +61,8 @@ const ALERTS: Record<string, { title: string; happened: string; what: string; to
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
-// Resend's log is the only other copy of a lost email.
+// Resend's log is the only other copy of a lost email (besides FileDrop, once
+// FILEDROP_ENQUIRY_KEY is set).
 const KEEP = 'Resend keeps emails for a limited time (30 days on the current plan), so copy out anything you need today.';
 
 // Today's date in Toronto, as YYYY-MM-DD.
@@ -105,7 +106,7 @@ async function readEmailText(apiKey: string, emailId: string): Promise<string | 
 
 export const POST: APIRoute = async ({ request }) => {
   const secret = env.RESEND_WEBHOOK_SECRET;
-  const alertTo = (env.ALERT_TO ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  const alertTo = alertRecipients();
   if (!secret || !alertTo.length) {
     // 500 so Resend retries and shows the failures on the webhook's page.
     console.error('[resend-events] RESEND_WEBHOOK_SECRET or ALERT_TO is not set on the Worker.');
@@ -172,7 +173,7 @@ export const POST: APIRoute = async ({ request }) => {
     (reason ? `Reason: ${reason}\n` : '') +
     (emailId ? `In Resend: https://resend.com/emails/${emailId}\n` : '');
 
-  const apiKey = env.RESEND_TOKEN ?? env.RESEND_API_KEY;
+  const apiKey = resendApiKey();
   // The email the event is about: the lost inquiry, or for a failed alert, the
   // alert (which holds the inquiry). Only this site's own emails are read back
   // and forwarded; the webhook covers the whole Resend account.
