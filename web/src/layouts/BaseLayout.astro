@@ -114,7 +114,7 @@ const orgSchema = {
         if (!a) return;
         const href = a.getAttribute('href') || '';
         const event = href.startsWith('tel:') ? 'phone_call_click' : 'email_click';
-        (window as any).gtag?.('event', event, { link_url: href });
+        window.gtag?.('event', event, { link_url: href });
       });
 
       // Accordion (single-open) — works for any .faq-item on the page.

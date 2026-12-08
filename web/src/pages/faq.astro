@@ -90,7 +90,7 @@ const groups = [
               {g.items.map((f, i) => (
                 <div class="faq-item">
                   <button class="faq-q" type="button" aria-expanded="false" id={`faq-q-${g.id}-${i}`} aria-controls={`faq-a-${g.id}-${i}`}>{f.q}<span class="pm" aria-hidden="true"></span></button>
-                  <div class="faq-a" id={`faq-a-${g.id}-${i}`} role="region" aria-labelledby={`faq-q-${g.id}-${i}`}><div><p>{f.a}</p></div></div>
+                  <div class="faq-a" id={`faq-a-${g.id}-${i}`}><div><p>{f.a}</p></div></div>
                 </div>
               ))}
             </div>

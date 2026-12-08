@@ -1,8 +1,11 @@
 ---
 // Reusable responsive <picture>. Emits avif/webp sources only when those
 // variants exist (pass via `formats`); always provides a jpg/png fallback.
-// With `widths`, builds a width-based srcset (`{base}-{w}.{ext}`); otherwise
-// a single-size source (`{base}.{ext}`).
+// With `widths`, the avif/webp sources get a width-based srcset
+// (`{base}-{w}.{ext}`); otherwise a single-size source (`{base}.{ext}`).
+// The fallback is always the one full-size file (`{base}.{fallback}`): the
+// image set has no sized jpg/png copies, so a srcset there would point at
+// files that don't exist.
 interface Props {
   base: string;            // path without extension, e.g. "/images/carousel1"
   alt: string;
@@ -33,7 +36,6 @@ const srcset = (ext: string) =>
   ))}
   <img
     src={`${base}.${fallback}`}
-    {...(widths && widths.length ? { srcset: srcset(fallback), ...(sizes ? { sizes } : {}) } : {})}
     alt={alt}
     width={width}
     height={height}

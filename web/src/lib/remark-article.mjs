@@ -75,9 +75,10 @@ function buildFigure(attrs) {
     el('source', { type: `image/${fmt}`, srcset: srcset(fmt), sizes: '(max-width: 760px) 100vw, 720px' })
   );
 
+  // The jpg fallback is the one full-size file: the image set has no sized
+  // jpg copies (only avif/webp), so a srcset here would point at missing files.
   const img = el('img', {
     src: `${base}.jpg`,
-    ...(widthList.length ? { srcset: srcset('jpg'), sizes: '(max-width: 760px) 100vw, 720px' } : {}),
     // width/height reserve space so a lazy figure doesn't shift layout (CLS).
     ...(width ? { width } : {}),
     ...(height ? { height } : {}),

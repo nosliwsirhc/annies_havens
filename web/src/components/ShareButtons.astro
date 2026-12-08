@@ -39,6 +39,7 @@ const svg = (g: keyof typeof glyphs) =>
     <a class="share-btn" href={links.email} aria-label="Share by email" data-method="Email" set:html={svg('email')}></a>
     <button type="button" class="share-btn share-copy" aria-label="Copy link" data-method="Copy link"><span class="copied" aria-hidden="true">Copied</span><span class="share-ic" set:html={svg('link')}></span></button>
   </div>
+  <span class="visually-hidden" role="status" data-share-status></span>
 </div>
 
 <script>
@@ -46,7 +47,7 @@ const svg = (g: keyof typeof glyphs) =>
     const url = root.dataset.url || location.href;
     const title = root.dataset.title || document.title;
     const track = (method: string) =>
-      (window as any).gtag?.('event', 'share', { method, content_type: 'article', item_id: location.pathname });
+      window.gtag?.('event', 'share', { method, content_type: 'article', item_id: location.pathname });
 
     // Native share sheet, only where supported.
     const nativeBtn = root.querySelector<HTMLButtonElement>('.share-native');
@@ -81,10 +82,22 @@ const svg = (g: keyof typeof glyphs) =>
       } catch { return false; }
     };
 
+    // Screen readers hear the result; the visible "Copied" badge is decorative.
+    const status = root.querySelector<HTMLElement>('[data-share-status]');
+    const say = (text: string) => {
+      if (!status) return;
+      status.textContent = text;
+      setTimeout(() => { status.textContent = ''; }, 1800);
+    };
+
     const copyBtn = root.querySelector<HTMLButtonElement>('.share-copy');
     copyBtn?.addEventListener('click', async () => {
-      if (!(await copyText(url))) return;
+      if (!(await copyText(url))) {
+        say('Could not copy the link. You can copy it from the address bar.');
+        return;
+      }
       copyBtn.classList.add('is-copied');
+      say('Link copied');
       track('Copy link');
       setTimeout(() => copyBtn.classList.remove('is-copied'), 1800);
     });

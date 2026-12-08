@@ -15,7 +15,7 @@ const partners = [
   { logo: '/images/durhamcas-logo.jpg', name: 'Durham Children’s Aid Society', desc: 'Protecting children across the Durham Region community since 1905.' },
   { logo: '/images/facs-niagara-logo.jpg', name: 'Family and Children’s Services Niagara', desc: 'One of Niagara’s largest child and family organizations, serving the region since 1898.' },
   { logo: '/images/waterloofacs-logo.jpg', name: 'Family & Children’s Services of the Waterloo Region', desc: 'Works with families and communities to protect and care for children across Waterloo.' },
-  { logo: '/images/hamilton-cfs-logo.jpg', name: 'Hamilton Child and Family Supports', desc: 'A not-for-profit focused on the well-being and protection of children since 1894.' },
+  { logo: '/images/hamilton-cfs-logo.jpg', w: 100, h: 98, name: 'Hamilton Child and Family Supports', desc: 'A not-for-profit focused on the well-being and protection of children since 1894.' },
   { logo: '/images/kawartha-haliburton-logo.jpg', name: 'Kawartha-Haliburton Children’s Aid Society', desc: 'A child-protection agency safeguarding children from harm across Kawartha and Haliburton.' },
   { logo: '/images/nativechild-logo.jpg', name: 'Native Child and Family Services of Toronto', desc: 'A leader in Native human services, serving Toronto’s urban Indigenous community since 1986.' },
   { logo: '/images/simcoe-muskoka-family-connexions-logo.jpg', name: 'Simcoe Muskoka Family Connexions', desc: 'The integrated child and family services agency for Simcoe County and Muskoka.' },
@@ -34,10 +34,11 @@ const partners = [
 
   <section class="pad">
     <div class="wrap">
+      <h2 class="visually-hidden">Our Partner Agencies</h2>
       <div class="logo-grid">
         {partners.map((p) => (
           <article class="partner reveal">
-            <img src={p.logo} alt={`${p.name} logo`} loading="lazy" decoding="async" />
+            <img src={p.logo} alt={`${p.name} logo`} width={p.w ?? 150} height={p.h ?? 150} loading="lazy" decoding="async" />
             <h3>{p.name}</h3>
             <p>{p.desc}</p>
           </article>

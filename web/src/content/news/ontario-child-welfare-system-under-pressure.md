@@ -31,7 +31,7 @@ Those numbers matter. They challenge the common idea that child welfare involvem
 
 For the smaller group of children and youth who do need care outside their home, the question is not simply, "Is there a bed?" The better question is, "Is this the right place for this child?"
 
-## Out-of-home care can take different forms
+## Out-of-Home Care Can Take Different Forms
 
 "Out-of-home care" is a broad term. OACAS' [2025 infographic](https://www.oacas.org/wp-content/uploads/2025/10/2025-Child-Welfare-Out-of-Home-Care-Infographic-Updated-Aug-2025.pdf) lists several types of arrangements, including kinship service, customary care, kinship care, family-based foster care, group care, voluntary youth services, transition-to-independence supports, and unlicensed care.
 
@@ -45,7 +45,7 @@ But not every child can be safely supported through kinship or customary care. S
 A placement is never just a roof and a bedroom. It is the child's daily life.
 :::
 
-## Why the system is under pressure
+## Why the System Is Under Pressure
 
 Ontario's child welfare system is facing several pressures at the same time.
 
@@ -63,17 +63,17 @@ Cost of living and housing pressures also matter. In its response to the Ontario
 
 These pressures are not abstract. In September 2024, the Ontario Ombudsman [announced an investigation](https://ombudsman.on.ca/en/our-work/investigations/ongoing-investigations/child-welfare-agencies-placing-youth-hotels-motels-offices-and-trailers) into the practice of child welfare agencies placing children and youth in hotels, motels, offices, and trailers. In the Ombudsman's [2024-2025 Annual Report](https://www.ombudsman.on.ca/en/our-work/annual-reports/2024-2025-annual-report), the office said the ongoing investigation is focused on young children and teens, many of whom have complex special needs, being placed in these settings because of a lack of appropriate homes and supports.
 
-:::callout{title="A temporary option of last resort"}
+:::callout{title="A Temporary Option of Last Resort"}
 OACAS has described hotels, motels, offices, and trailers as a [temporary option of last resort](https://www.oacas.org/2024/09/oacas-responds-to-ontario-ombudsmans-investigation/) when an appropriate out-of-home care placement cannot be found. It connected the issue to broader systemic gaps in child and youth services, including shortages in out-of-home care, live-in treatment, mental-health care, developmental supports, and community services.
 :::
 
 No child should have their needs reduced to whatever placement happens to be available that day. Children need care that is safe, stable, and suited to who they are.
 
-## The right match matters
+## The Right Match Matters
 
 Children entering care may already have experienced loss, instability, trauma, disrupted relationships, or major changes in daily routine. OACAS' [There to Care](https://www.oacas.org/there-to-care/) page emphasizes that finding a home that matches a child's identities and needs is critical, including considerations such as race, ethnicity, language, religion, sexual orientation, gender identity, gender expression, caregiver experience, and the child's individual needs.
 
-:::keypoints{title="What the right match gives a child"}
+:::keypoints{title="What the Right Match Gives a Child"}
 - **Predictable routines** and expectations, so days feel known and safe.
 - **Adults who understand trauma** and do not take behaviour personally.
 - **Support for the whole life** of the child: school, appointments, family time, and culture.
@@ -90,7 +90,7 @@ But a thoughtful match can reduce unnecessary disruption. It can help a child fe
 Wondering whether your home could be the right place for a child? It takes about two minutes to find out.
 :::
 
-## Children with complex needs need more than a placement
+## Children with Complex Needs Need More Than a Placement
 
 This is especially true for children and youth living with disabilities, complex medical needs, autism, developmental delays, mental-health needs, or significant trauma.
 
@@ -102,7 +102,7 @@ It also requires patience. A child who cannot explain what they feel may show di
 
 This is one of the reasons Annie's Havens has always had a particular focus on children and youth with developmental, physical, and medical needs. Our [About Us](/about-us) page explains that Annie's Havens was shaped by the Wilson family's lived experience caring for Annie Wilson, and our [Care Programs](/care-programs) page describes our special-needs program for children and youth living with developmental, physical, and medical needs.
 
-## What helps children and families
+## What Helps Children and Families
 
 ::figure{src="/images/carousel2" alt="A mother and father walking outdoors holding hands with their two young children." caption="A stronger circle of support around a child starts well before a crisis." width="1920" height="1280" widths="640,1024,1440" formats="avif,webp"}
 

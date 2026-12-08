@@ -18,7 +18,7 @@ A child may also need medication routines, mobility equipment, feeding support, 
 
 The better question is, "What does this child need around them in order to be safe, included, and well?"
 
-## Complex needs are not one thing
+## Complex Needs Are Not One Thing
 
 "Complex needs" is not a diagnosis. It is a way of describing children and youth whose daily support needs cross more than one area of life.
 
@@ -28,7 +28,7 @@ The [Canadian Paediatric Society](https://cps.ca/en/sections/complex-care) expla
 
 That is why it can be misleading to talk about "a placement" as if the home alone is the whole answer. The home is important. So are the systems around the child.
 
-## Children need care that works across systems
+## Children Need Care That Works Across Systems
 
 A child with complex needs may be connected to many people: parents, siblings, relatives, foster caregivers, child welfare workers, doctors, nurses, therapists, school staff, respite workers, personal support workers, mental-health clinicians, developmental service providers, cultural or faith supports, and community programs.
 
@@ -40,7 +40,7 @@ Ontario recognizes this challenge through [coordinated service planning for chil
 
 That principle is important whether a child is living with their parents, relatives, kin, or foster caregivers. Children do better when the adults around them are working from the same information, the same plan, and the same understanding of the child.
 
-## Ontario families are feeling the pressure
+## Ontario Families Are Feeling the Pressure
 
 The pressure on families of children with complex needs is not imaginary.
 
@@ -59,7 +59,7 @@ families surrendered custody of a child with complex needs to get care, though i
 
 Those cases are painful to read because they show what can happen when the right supports are not available early enough. Families should not have to reach a breaking point before a child gets care.
 
-## When child welfare becomes the last door
+## When Child Welfare Becomes the Last Door
 
 Child welfare is sometimes pulled into situations that are really about gaps in health care, developmental services, mental-health care, respite, housing, disability supports, or specialized treatment.
 
@@ -69,7 +69,7 @@ In September 2024, Ombudsman Ontario also announced an investigation into the pr
 
 No child's needs should be reduced to whatever emergency arrangement happens to be available. Children need settings that are safe, stable, appropriate, and supported by people who understand them.
 
-## What good support can look like
+## What Good Support Can Look Like
 
 Good support starts with seeing the whole child.
 
@@ -77,7 +77,7 @@ A child is not just "medically fragile." They are a child who may love music, ha
 
 Good support also means having a plan that is practical enough to use in daily life.
 
-:::callout{title="What a practical care plan includes"}
+:::callout{title="What a Practical Care Plan Includes"}
 - The child's medical routines, medications, equipment, allergies, feeding plan, and emergency information.
 - Communication needs: speech, signs, gestures, visual supports, devices, or other ways the child expresses pain, fear, choice, or frustration.
 - Sensory needs: noise, light, clothing, food, movement, touch, transitions, and personal space.
@@ -93,7 +93,7 @@ The [Provincial Council for Maternal and Child Health](https://pcmch.on.ca/progr
 
 That kind of thinking matters beyond one program. A child's care should not fall apart because one adult is away, one appointment is missed, or one provider does not have the full picture.
 
-## Caregivers need support too
+## Caregivers Need Support Too
 
 Supporting a child with complex needs can be deeply meaningful. It can also be physically and emotionally demanding.
 
@@ -109,7 +109,7 @@ Those hours represent more than tasks. They represent sleep interrupted by medic
 
 Caregivers should not have to prove exhaustion before support arrives. Respite, training, practical help, and clear communication are part of child safety. When caregivers are supported, they are better able to stay steady, patient, and responsive.
 
-## Belonging is part of care
+## Belonging Is Part of Care
 
 ::figure{src="/images/about-slider-image-3" alt="An adult and a young child reading a picture book together on a couch at home." caption="Belonging is ordinary: friends, routines, play, and a place in family life." width="1920" height="621" widths="640,1024,1440" formats="avif,webp"}
 
@@ -123,7 +123,7 @@ A child who uses a wheelchair should still be able to join family activities and
 
 The care plan should make room for the child's life, not only the child's needs.
 
-## Matching matters
+## Matching Matters
 
 The Ontario Association of Children's Aid Societies says foster parents work with Children's Aid staff as part of a team to develop and support a [plan of care for each child or youth in care](https://www.oacas.org/childrens-aid-child-protection/fostering/). OACAS also notes that Ontario agencies work to match foster caregivers based on their experience and on the needs and identities of children and youth, and that there is an urgent need for placements supporting sibling groups, older children and youth, infants, and children with [complex needs](https://www.oacas.org/2025/10/recognizing-the-invaluable-contributions-of-foster-families-and-sharing-the-opportunity-to-be-there-to-care/).
 
@@ -137,7 +137,7 @@ A good match does not make complex care easy. It makes care more realistic, safe
 Could your home be a steady, supported place for a child with complex needs? It takes about two minutes to find out.
 :::
 
-## How this connects to Annie's Havens
+## How This Connects to Annie's Havens
 
 Annie's Havens has a particular connection to this issue because our work began with lived family experience.
 

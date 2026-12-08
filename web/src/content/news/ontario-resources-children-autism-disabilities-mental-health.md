@@ -22,9 +22,9 @@ This guide is meant to give Ontario families and caregivers a practical starting
 You do not have to know the whole system before asking for help. You only need to find the next right door.
 :::
 
-## If there is immediate danger, start with safety
+## If There Is Immediate Danger, Start with Safety
 
-:::callout{title="In a crisis, start here"}
+:::callout{title="In a Crisis, Start Here"}
 - **Immediate danger or a medical emergency:** call 9-1-1.
 - **Thoughts of suicide:** call or text [9-8-8](https://988.ca/), any time, day or night.
 - **Kids and teens:** [Kids Help Phone](https://kidshelpphone.ca/) at 1-800-668-6868, or text CONNECT to 686868.
@@ -43,7 +43,7 @@ For non-emergency mental-health support in Ontario, [One Stop Talk](https://ones
 
 No one needs to wait until a crisis is "bad enough" to reach out. Asking for support early can prevent a situation from becoming more serious.
 
-## If you are not sure what service you need, start with 211
+## If You Are Not Sure What Service You Need, Start with 211
 
 When the question is "Where do I even begin?", [211 Ontario](https://211ontario.ca/) is often one of the best first stops. 211 describes itself as a helpline that connects people to social services, programs, and community supports.
 
@@ -63,7 +63,7 @@ You can use [211 Ontario's search page](https://211ontario.ca/search/) to look f
 
 When contacting 211 or any other intake service, it helps to have basic information ready: the child's age, city or region, main concern, diagnosis if there is one, school concerns, safety concerns, and what kind of help would make the biggest difference right now.
 
-## For autism supports, start with the Ontario Autism Program and AccessOAP
+## For Autism Supports, Start with the Ontario Autism Program and AccessOAP
 
 For children and youth with an autism diagnosis, the main provincial program is the [Ontario Autism Program](https://www.ontario.ca/page/ontario-autism-program). The Government of Ontario says the program supports families of children and youth on the autism spectrum, and that children and youth with a written autism diagnosis from a qualified professional can receive services and supports until age 18.
 
@@ -75,7 +75,7 @@ Families can also look to [Autism Ontario](https://www.autismontario.com/program
 
 A useful first step is to write down what you are trying to solve. Is the child waiting for diagnosis? Already diagnosed and not yet registered? Registered but unsure what services are available? Struggling at school? Needing communication support, occupational therapy, behavioural support, caregiver coaching, or respite? The clearer the question, the easier it is for intake workers and care coordinators to point you in the right direction.
 
-## For disabilities and complex needs, look at funding, service coordination, and local supports
+## For Disabilities and Complex Needs, Look at Funding, Service Coordination, and Local Supports
 
 Children with disabilities and complex needs may need support across several systems at the same time: home, school, health care, therapy, respite, transportation, equipment, behaviour support, communication, and family support.
 
@@ -95,7 +95,7 @@ The right starting point depends on the child. A baby with developmental concern
 
 The goal is not to find one perfect program. It is to build a circle of support that matches the child's real life.
 
-## For child and youth mental health, start with one conversation
+## For Child and Youth Mental Health, Start with One Conversation
 
 Mental-health concerns can show up in many ways. A child may become withdrawn, angry, anxious, tearful, aggressive, unusually quiet, unable to sleep, afraid to go to school, overwhelmed by transitions, or no longer interested in things they used to enjoy.
 
@@ -107,7 +107,7 @@ Kids and teens can also contact [Kids Help Phone](https://kidshelpphone.ca/) dir
 
 For caregivers, it can help to track what has changed: sleep, appetite, school attendance, friendships, hygiene, panic symptoms, anger, self-harm, substance use, grief, bullying, family changes, online safety concerns, or any mention of wanting to die. Specific examples are more useful than labels. "She cries for two hours before school three mornings a week" gives an intake worker more information than "She is anxious."
 
-## For school concerns, ask about special education supports
+## For School Concerns, Ask About Special Education Supports
 
 Many children first show signs of needing support at school. A child may be falling behind, refusing school, having frequent meltdowns, struggling with communication, being sent home often, having trouble with transitions, or needing support with personal care, mobility, sensory needs, behaviour, attention, or learning.
 
@@ -117,7 +117,7 @@ A practical starting point is to contact the child's teacher, principal, special
 
 For children in care, school planning should also involve the child's worker and caregiver, and should consider placement stability, transportation, family contact, trauma, disability, culture, and the child's own voice where appropriate.
 
-## For First Nations and Inuit children, ask about Jordan's Principle or the Inuit Child First Initiative
+## For First Nations and Inuit Children, Ask About Jordan's Principle or the Inuit Child First Initiative
 
 Some children may be eligible for supports through federal child-first programs.
 
@@ -127,7 +127,7 @@ Requests for Inuit children can be made through the [Inuit Child First Initiativ
 
 These programs are not emergency services. If there is a life-threatening emergency, call 9-1-1 or go to the nearest health facility. But when the issue is a service gap, funding barrier, delay, or support need, these programs may be important doors to ask about.
 
-## If child welfare is involved, the same supports still matter
+## If Child Welfare Is Involved, the Same Supports Still Matter
 
 A child does not stop needing community, health, school, disability, autism, or mental-health supports because child welfare is involved. In fact, those supports may become even more important during periods of stress, separation, grief, trauma, or placement change.
 
@@ -141,7 +141,7 @@ That may mean keeping therapy consistent after a move. It may mean making sure s
 Supports should follow the child, not the system.
 :::
 
-## What to write down before you call or apply
+## What to Write Down Before You Call or Apply
 
 Before calling a helpline, school, program, intake service, or funding office, it can help to gather a short summary. You do not need a perfect file. Start with what you know.
 
@@ -161,7 +161,7 @@ Helpful information may include:
 
 It is also worth keeping a simple log of calls and emails: date, person spoken to, agency, phone number or email, what was promised, next step, and any deadline. Families and caregivers often end up repeating the same story many times. A small record can make that easier.
 
-## A simple first-week plan
+## A Simple First-Week Plan
 
 If everything feels overwhelming, try thinking in short steps.
 
@@ -175,7 +175,7 @@ Fourth, ask what happens next. Is there a waitlist? Is there an intake form? Do 
 
 Fifth, keep the child at the centre. Programs matter, but the child is not a file. They are a person who needs adults to stay calm, persistent, and hopeful even when the system is hard to navigate.
 
-## How this connects to Annie's Havens
+## How This Connects to Annie's Havens
 
 Annie's Havens works with children and youth who may have many different needs. Some children need lower-needs care. Some need support related to developmental, physical, or medical needs. Some need trauma-focused care. Our [care programs](/care-programs) are built around the understanding that children need more than a bed. They need stability, relationships, planning, and supports that fit who they are.
 

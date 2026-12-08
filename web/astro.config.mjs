@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig, passthroughImageService } from 'astro/config';
+import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import cloudflare from '@astrojs/cloudflare';
 import { unified } from '@astrojs/markdown-remark';
@@ -25,15 +25,11 @@ export default defineConfig({
   // inline elements on separate lines (e.g. the byline's date / bullet /
   // author spans). Keep the HTML-aware behaviour the templates were written for.
   compressHTML: true,
-  // imageService 'compile' transforms images at build time for prerendered
-  // routes instead of using a runtime Cloudflare Images binding. We already
-  // pre-generate every image and use passthroughImageService below, so this
-  // just avoids requiring an IMAGES binding on the Worker.
-  adapter: cloudflare({ imageService: 'compile' }),
+  // Images are pre-generated files in public/images (avif/webp sizes plus one
+  // jpg), referenced directly, so nothing is transformed: 'passthrough' needs
+  // no sharp and no Cloudflare Images binding on the Worker.
+  adapter: cloudflare({ imageService: 'passthrough' }),
   integrations: [sitemap()],
-  // Images live in public/ and are referenced directly, so we don't need
-  // sharp-based optimization. Passthrough avoids the native sharp dependency.
-  image: { service: passthroughImageService() },
   prefetch: { prefetchAll: true },
   // Vite 8 (Astro 7) raised its default browser target to Safari 16.4. For
   // CSS that lets the minifier rewrite `@media (max-width: 520px)` as

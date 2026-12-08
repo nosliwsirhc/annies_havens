@@ -56,7 +56,7 @@ const programs = [
     formats: [] as ('avif' | 'webp')[],
     alt: 'A thoughtful teenager outdoors',
     body: 'The need for trauma-focused homes has grown sharply, and they’re in short supply. Caregivers complete a trauma-focused curriculum before accepting referrals. The challenge is real - so are the rewards. This program is provided by our sister agency, Safe Harbours Family Treatment Homes.',
-    href: site.sisterAgency.url,
+    href: '/care-programs#trauma-focused',
   },
 ];
 
@@ -126,13 +126,13 @@ const supports = [
           <div class="ic"><Icon name="home" /></div>
           <h3>I Want to Foster</h3>
           <p>You have room in your home and your life for a child who needs stability. We'll guide you from your very first question through your first placement - and well beyond.</p>
-          <a class="more" href="#how">Start Fostering <span class="arr">→</span></a>
+          <a class="more" href="#how">Start Fostering <span class="arr" aria-hidden="true">→</span></a>
         </div>
         <div class="panel dark reveal">
           <div class="ic"><Icon name="briefcase" /></div>
           <h3>I Work with Children</h3>
           <p>Social workers, Children's Aid Societies, schools and community partners - connect with us to refer a child, coordinate care, or explore working together.</p>
-          <a class="more" href="/referral-sources">Partner with Us <span class="arr">→</span></a>
+          <a class="more" href="/referral-sources">Partner with Us <span class="arr" aria-hidden="true">→</span></a>
         </div>
       </div>
     </div>
@@ -169,7 +169,7 @@ const supports = [
             <div class="prog-text">
               <h3>{p.title}</h3>
               <p>{p.body}</p>
-              <a class="more" href={p.href}>Learn More <span class="arr">→</span></a>
+              <a class="more" href={p.href}>Learn More <span class="arr" aria-hidden="true">→</span></a>
             </div>
           </article>
         ))}
@@ -217,7 +217,7 @@ const supports = [
           </div>
         ))}
       </div>
-      <p style="margin-top:28px"><a class="btn btn-out" href="/faq">See All Questions →</a></p>
+      <p style="margin-top:28px"><a class="btn btn-out" href="/faq">See All Questions <span aria-hidden="true">→</span></a></p>
     </div>
   </section>
 
