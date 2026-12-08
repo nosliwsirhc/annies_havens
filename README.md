@@ -10,6 +10,7 @@ The whole site lives in [`web/`](./web).
 
 - **[Astro 7](https://astro.build/)** with static output, deployed to **Cloudflare Workers** through `@astrojs/cloudflare` 14. Pages are served from the Worker's static assets. Two API routes run in the Worker itself:
   - `web/src/pages/api/contact.ts`, the contact form. It checks **Cloudflare Turnstile**, validates the fields, and sends the inquiry through **Resend** to `recruitment@annieshavens.ca`.
+    After the email, whether or not it was sent, the route also sends the inquiry to **FileDrop**, the agency's records system, in the background (`web/src/lib/filedrop.ts`), once `FILEDROP_ENQUIRY_KEY` is set. The request is signed with Standard Webhooks headers and retried for up to about 17 seconds. If FileDrop never takes it, `ALERT_TO` gets an email with the inquiry. The visitor's answer depends only on the email.
   - `web/src/pages/api/resend-events.ts`, delivery alerts. Resend posts a webhook here when a site email bounces, fails, is suppressed or is reported as spam. The route then emails `ALERT_TO` with the lost inquiry.
 - **GA4** analytics, loaded only after the visitor accepts the cookie banner.
 - News articles are Markdown files in `web/src/content/news/` (an Astro content collection).
@@ -48,6 +49,8 @@ These live on the Worker, not in the repo, and persist across deploys. Set one w
 | `RESEND_WEBHOOK_SECRET` | The Resend webhook's signing secret (`whsec_...`). |
 | `ALERT_TO` | Where delivery alerts go: one address, or several separated by commas. Use an agency mailbox other than `CONTACT_TO`, so alerts still arrive when that address is the problem. |
 | `CONTACT_TO`, `CONTACT_FROM` | Optional. They default to `recruitment@annieshavens.ca` and `Annie's Havens <noreply@annieshavens.ca>`. |
+| `FILEDROP_ENQUIRY_KEY` | Optional. The signing key (`whsec_...`) FileDrop gives this website. While it is unset, inquiries are only emailed. Once set, each inquiry is also sent to FileDrop. |
+| `FILEDROP_URL` | Optional; needed once `FILEDROP_ENQUIRY_KEY` is set. FileDrop's address, such as `https://<FileDrop host>`, with no path. |
 
 ## When inquiries go missing
 

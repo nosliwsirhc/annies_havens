@@ -4,6 +4,7 @@ import type { APIRoute } from 'astro';
 // the `env` export from the `cloudflare:workers` virtual module (typed in
 // src/cloudflare-workers.d.ts).
 import { env } from 'cloudflare:workers';
+import { forwardToFileDrop } from '../../lib/filedrop';
 import { FIELD_MAX_LENGTH, MESSAGE_MAX_LENGTH, MESSAGE_TOO_LONG, isValidEmail, isValidPhone } from '../../lib/form';
 import { readBody } from '../../lib/read-body';
 
@@ -36,7 +37,14 @@ const oneLine = (s: string) => s.replace(/[\r\n]+/g, ' ');
 // Which field to name when one is too long.
 const FIELD_LABELS = { first: 'first name', last: 'last name', email: 'email address', phone: 'phone number', role: 'role' } as const;
 
-export const POST: APIRoute = async ({ request, clientAddress }) => {
+// The Worker's ctx.waitUntil, which keeps work running after the reply. The
+// Cloudflare adapter puts the Worker's context on `locals.cfContext`.
+const keepAlive = (locals: unknown) => {
+  const ctx = (locals as { cfContext?: { waitUntil?: (work: Promise<unknown>) => void } }).cfContext;
+  return ctx?.waitUntil ? (work: Promise<unknown>) => ctx.waitUntil!(work) : undefined;
+};
+
+export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
   const tooBig = () =>
     json({ ok: false, error: 'That message is too long to send. Please shorten it, or call us.' }, 413);
   // A declared size over the limit is refused without reading anything.
@@ -108,7 +116,26 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     return json({ ok: false, error: `Please include ${missing.join(', ')}.` }, 422);
   }
 
-  // 3) Send via Resend.
+  const text =
+    `New website inquiry\n\n` +
+    `Name: ${first} ${last}`.trim() + `\n` +
+    `Email: ${email || '(not provided)'}\n` +
+    `Phone: ${phone || '(not provided)'}\n` +
+    `I am a: ${role}\n\n` +
+    `${message}\n`;
+
+  // 3) Send via Resend. The visitor's answer depends only on this email.
+  const reply = await emailInquiry(first, last, email, text);
+
+  // 4) Then, whether or not the email went out, send the inquiry to FileDrop
+  // in the background (off until FILEDROP_ENQUIRY_KEY is set). It never
+  // changes the answer.
+  forwardToFileDrop(keepAlive(locals), { first, last, email, phone, role, message }, text, reply.ok);
+
+  return reply;
+};
+
+async function emailInquiry(first: string, last: string, email: string, text: string): Promise<Response> {
   // Accept either name; `RESEND_TOKEN` is what's set on the Worker.
   const apiKey = env.RESEND_TOKEN ?? env.RESEND_API_KEY;
   const to = env.CONTACT_TO ?? 'recruitment@annieshavens.ca';
@@ -121,14 +148,6 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     console.error('[contact] RESEND_TOKEN is not set on the Worker.');
     return json({ ok: false, error: 'The contact form is not configured. Please call us.' }, 500);
   }
-
-  const text =
-    `New website inquiry\n\n` +
-    `Name: ${first} ${last}`.trim() + `\n` +
-    `Email: ${email || '(not provided)'}\n` +
-    `Phone: ${phone || '(not provided)'}\n` +
-    `I am a: ${role}\n\n` +
-    `${message}\n`;
 
   try {
     const res = await fetch('https://api.resend.com/emails', {
@@ -157,4 +176,4 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   // 200 must mean "accepted for delivery": the contact form counts a 200 whose
   // body never arrives as sent. Any failure must use a 4xx or 5xx status.
   return json({ ok: true });
-};
+}

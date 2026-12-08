@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { readBody } from '../../lib/read-body';
+import { DEFAULT_CONTACT_TO, DEFAULT_FROM, SOURCE, sendEmail } from '../../lib/resend';
 import { importWebhookKey, isSignedWebhook } from '../../lib/webhook-signature';
 
 // Resend posts email events here (a webhook set up in the Resend dashboard).
@@ -14,18 +15,7 @@ export const prerender = false;
 // Event payloads are a few kilobytes.
 const MAX_BODY_BYTES = 256 * 1024;
 
-// Each email the site sends carries a `source` tag, which tells an event what
-// it is about, and which address hears about a failure:
-// - an inquiry (contact.ts): ALERT_TO gets an alert, with the inquiry in it;
-// - an alert: CONTACT_TO gets a notice that alerts are failing;
-// - that notice: nobody can be emailed, so only the Worker log says so.
-// No kind of email is alerted on by its own kind, so a broken address can't
-// start a loop.
-const SOURCE = { inquiry: 'contact-form', alert: 'delivery-alert', notice: 'delivery-alert-notice' } as const;
-
 const SUPPRESSIONS = 'https://resend.com/emails/suppressions';
-const DEFAULT_CONTACT_TO = 'recruitment@annieshavens.ca';
-const DEFAULT_FROM = "Annie's Havens <noreply@annieshavens.ca>";
 
 type Details = Record<string, unknown>;
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
@@ -110,32 +100,6 @@ async function readEmailText(apiKey: string, emailId: string): Promise<string | 
   } catch (err) {
     console.warn('[resend-events] Could not read the email back from Resend:', err instanceof Error ? err.message : err);
     return null;
-  }
-}
-
-// Send through Resend; true once it is accepted. Resend refuses a reused
-// idempotency key with a different body (409 invalid_idempotent_request): an
-// email with that key already went out, so that counts as sent too.
-async function send(apiKey: string, idempotencyKey: string, email: Record<string, unknown>): Promise<boolean> {
-  try {
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json', 'idempotency-key': idempotencyKey },
-      body: JSON.stringify(email),
-      signal: AbortSignal.timeout(10000),
-    });
-    if (res.ok) return true;
-    const name = await res
-      .json()
-      .then((body) => str((body as Details | null)?.name))
-      .catch(() => '');
-    if (res.status === 409 && name === 'invalid_idempotent_request') return true;
-    // Status and error name only: the body can echo the email, which is personal data.
-    console.error(`[resend-events] Resend refused the email: HTTP ${res.status}${name ? ` (${name})` : ''}`);
-    return false;
-  } catch (err) {
-    console.error('[resend-events] Could not reach Resend:', err instanceof Error ? err.message : err);
-    return false;
   }
 }
 
@@ -267,13 +231,13 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ ok: false, error: 'Not configured.' }, 500);
   }
 
-  const accepted = await send(apiKey, outgoing.idempotencyKey, {
+  const accepted = await sendEmail(apiKey, outgoing.idempotencyKey, {
     from: env.CONTACT_FROM ?? DEFAULT_FROM,
     to: outgoing.to,
     subject: outgoing.subject,
     text: outgoing.text,
     tags: [{ name: 'source', value: outgoing.source }],
-  });
+  }, '[resend-events]');
   // 502 so Resend retries later.
   return accepted ? json({ ok: true }) : json({ ok: false, error: 'Alert not sent.' }, 502);
 };

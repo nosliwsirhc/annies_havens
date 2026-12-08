@@ -24,3 +24,9 @@ CONTACT_FROM=Annie's Havens <noreply@annieshavens.ca>
 # alert can't be delivered, CONTACT_TO gets a notice instead.
 RESEND_WEBHOOK_SECRET=
 ALERT_TO=
+
+# Inquiries sent to FileDrop (src/lib/filedrop.ts). Off while the key is
+# unset. The key (whsec_...) comes from FileDrop; FILEDROP_URL is FileDrop's
+# address with no path (http:// is allowed only in local dev).
+FILEDROP_ENQUIRY_KEY=
+FILEDROP_URL=
