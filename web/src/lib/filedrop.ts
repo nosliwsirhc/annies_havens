@@ -11,6 +11,7 @@
 // webhook-id on every retry (FileDrop files each id once), a fresh timestamp
 // and signature on every attempt.
 import { env } from 'cloudflare:workers';
+import { FOSTER_PARENT_ROLE } from './form';
 import { DEFAULT_FROM, SOURCE, alertRecipients, resendApiKey, sendEmail } from './resend';
 import { importWebhookKey, signWebhook } from './webhook-signature';
 
@@ -20,8 +21,6 @@ const USER_AGENT = "AnniesHavensWebsite/1.0 (+https://www.annieshavens.ca)";
 // FileDrop refuses bodies over 32 KB. The form's limits keep a real inquiry
 // well under that.
 const MAX_BODY_BYTES = 32 * 1024;
-// The choice in the form's "I am a..." list that is a foster-parent enquiry.
-const FOSTER_PARENT_ROLE = 'Prospective Foster Parent';
 
 // Cloudflare keeps background work alive for about 30 seconds after the
 // reply. The attempts stop starting after ATTEMPTS_BUDGET_MS, which leaves
@@ -33,7 +32,7 @@ const BACKOFF_MS = [1_000, 2_000, 4_000];
 
 const LOG = '[contact/filedrop]';
 
-export type Inquiry = { first: string; last: string; email: string; phone: string; role: string; message: string };
+export type Inquiry = { first: string; last: string; email: string; phone: string; role: string; region: string; message: string };
 
 // A way to keep work running after the reply, such as the Worker's
 // ctx.waitUntil.
@@ -47,7 +46,7 @@ type Failure = { reason: string; todo: string };
 // holding a null character, which nobody types, so it is dropped.
 function enquiryBody(inquiry: Inquiry): string {
   const data: Record<string, string> = {};
-  for (const key of ['first', 'last', 'email', 'phone', 'role', 'message'] as const) {
+  for (const key of ['first', 'last', 'email', 'phone', 'role', 'region', 'message'] as const) {
     const value = inquiry[key].replaceAll('\0', '');
     if (value) data[key] = value;
   }

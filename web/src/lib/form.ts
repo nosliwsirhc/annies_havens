@@ -5,7 +5,15 @@
  * /api/contact. Longer messages are refused with a clear error, never cut short.
  */
 export const MESSAGE_MAX_LENGTH = 5000;
-/** Longest name, email, phone or role value /api/contact accepts (254 fits any valid email address). */
+/**
+ * The contact form's "I am a…" choice for someone thinking about fostering.
+ * For it the form asks what the Safe Harbours recruitment form asks (last
+ * name, email, phone and closest city or region, all required), and FileDrop
+ * files it as a foster-parent enquiry.
+ */
+export const FOSTER_PARENT_ROLE = 'Prospective Foster Parent';
+
+/** Longest name, email, phone, role or region value /api/contact accepts (254 fits any valid email address). */
 export const FIELD_MAX_LENGTH = 254;
 
 /** Error text for a message over the limit (the form adds no count, so screen readers don't re-announce it). */
