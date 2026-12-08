@@ -4,7 +4,7 @@ description: Trauma-informed care helps adults understand behaviour through safe
 date: 2026-04-30
 author: Annie's Havens
 kicker: Trauma-Informed Care
-image: /images/carousel1
+image: ../../assets/images/carousel1.jpg
 imageAlt: A family of four walking together and holding hands along a sidewalk.
 ---
 
@@ -18,13 +18,13 @@ The question is not only, "How do we stop this behaviour?" A better first questi
 
 That shift matters in foster care, but it also matters in schools, medical appointments, family visits, community programs, and everyday home life. Children do not need adults to excuse every behaviour. They need adults who can respond to behaviour without adding fear, shame, or more instability.
 
-## What trauma-informed care means
+## What Trauma-Informed Care Means
 
 The Public Health Agency of Canada describes [trauma- and violence-informed approaches](https://www.canada.ca/en/public-health/services/publications/health-risks-safety/trauma-violence-informed-approaches-policy-practice.html) as policies and practices that recognize the connections between violence, trauma, negative health outcomes, and behaviours. These approaches are meant to increase safety, control, and resilience for people who may have experienced violence or trauma.
 
 The same resource identifies four broad principles:
 
-:::keypoints{title="Four principles of trauma- and violence-informed care"}
+:::keypoints{title="Four Principles of Trauma- and Violence-Informed Care"}
 - **Understand trauma and violence** and their impacts on people's lives and behaviours.
 - **Create safe environments,** both emotionally and physically.
 - **Foster choice, collaboration, and connection** rather than control.
@@ -37,7 +37,7 @@ That is important for children. Some children cannot explain what happened to th
 
 Trauma-informed care says: we can still respond with safety, predictability, dignity, and connection.
 
-## From "What's wrong?" to "What happened?"
+## From "What's Wrong?" to "What Happened?"
 
 Ontario has also built trauma-informed care into foster-care training expectations. The Government of Ontario's [Policy Directive: Residential Licensing 001-23](https://www.ontario.ca/document/child-protection-service-directives-forms-and-guidelines/policy-directive-residential-licensing-001-23-training-provision-foster-care) requires foster parents to complete training on providing trauma-informed care. The directive says the training must help foster parents shift the focus from "What's wrong with you?" to "What happened to you?" and must include understanding the impact of trauma, recognizing signs and symptoms of trauma in children and youth, and learning how to actively resist re-traumatization.
 
@@ -47,7 +47,7 @@ This does not remove expectations. Children still need boundaries. They still ne
 
 A child who is already overwhelmed usually cannot learn well from a lecture, a power struggle, or a punishment delivered in the heat of the moment. Safety comes first. Teaching comes after the child is calmer and able to take in what the adult is saying.
 
-## Why safety comes before behaviour
+## Why Safety Comes Before Behaviour
 
 Stress affects the body. Harvard University's Center on the Developing Child explains that [toxic stress](https://developingchild.harvard.edu/key-concept/toxic-stress/) can occur when a child experiences strong, frequent, or prolonged adversity without supportive relationships to buffer that stress. The same resource notes that supportive relationships with caring adults can help buffer a child's stress response and promote resilience and healthy development.
 
@@ -55,7 +55,7 @@ The Canadian Paediatric Society makes a similar point in its position statement 
 
 For a child who has experienced trauma, separation, neglect, family violence, medical trauma, repeated moves, loss, or chronic stress, everyday moments can feel bigger than adults expect. A raised voice, a sudden transition, an unfamiliar room, a closed door, a medical procedure, a change in routine, or a look of disappointment can trigger a threat response before the child has time to think.
 
-:::callout{title="Before correcting, adults can pause"}
+:::callout{title="Before Correcting, Adults Can Pause"}
 When a child is overwhelmed, a few questions can guide the response:
 
 - Is the child physically safe right now?
@@ -69,9 +69,9 @@ When a child is overwhelmed, a few questions can guide the response:
 
 These questions do not excuse unsafe behaviour. They help adults respond in a way that makes learning and repair more possible.
 
-## What trauma-informed care looks like at home
+## What Trauma-Informed Care Looks Like at Home
 
-::figure{src="/images/about-slider-image-2" alt="A caregiver holding a small child, the two looking at each other against a cloudy mountain sky." caption="Safety is built in ordinary moments: a calm voice, a small choice, a chance to try again." width="1920" height="620" widths="640,1024,1440" formats="avif,webp"}
+::figure{src="../../assets/images/about-slider-image-2.jpg" alt="A caregiver holding a small child, the two looking at each other against a cloudy mountain sky." caption="Safety is built in ordinary moments: a calm voice, a small choice, a chance to try again." widths="640,1024,1440"}
 
 Trauma-informed care is often discussed in professional language, but much of it happens in ordinary moments.
 
@@ -87,7 +87,7 @@ Those topics are practical because trauma-informed care is practical. It is the 
 Could your home be a safe, steady place for a child who needs one? It takes about two minutes to find out.
 :::
 
-## Behaviour is communication, but it is not the whole child
+## Behaviour Is Communication, but It Is Not the Whole Child
 
 Saying "behaviour is communication" does not mean every behaviour has one simple meaning. A child's behaviour can be shaped by many things at once: trauma history, grief, attachment disruptions, disability, autism, developmental delay, sensory processing needs, sleep, medication, pain, hunger, school stress, family contact, identity, culture, and the child's current relationship with the adult in front of them.
 
@@ -101,7 +101,7 @@ For a child with complex needs, trauma-informed care means adults avoid assuming
 The child is always more than the behaviour adults are seeing.
 :::
 
-## The role of choice, predictability, and control
+## The Role of Choice, Predictability, and Control
 
 Children who have experienced trauma may have had very little control over what happened to them. Trauma-informed care gives back appropriate control in small, safe ways.
 
@@ -111,7 +111,7 @@ The Public Health Agency of Canada includes [choice, collaboration, and connecti
 
 Predictability is not the same as rigidity. It means the child has enough information to understand what is happening and enough consistency to trust that adults will not change the rules without warning.
 
-## Culture, identity, and belonging are part of safety
+## Culture, Identity, and Belonging Are Part of Safety
 
 Safety is not only physical. A child can be physically safe and still feel unseen, judged, or disconnected from who they are.
 
@@ -123,7 +123,7 @@ For children and youth, belonging can be protective. A trauma-informed approach 
 A child should not have to choose between safety and identity.
 :::
 
-## Caregiver self-care is part of child safety
+## Caregiver Self-Care Is Part of Child Safety
 
 Trauma-informed care also recognizes that adults need support. Caring for children with trauma histories, complex needs, grief, big emotions, or high-risk behaviours can be emotionally demanding.
 
@@ -133,7 +133,7 @@ This is not a side issue. A regulated adult is one of the most important tools a
 
 Children need adults who can keep showing up. Adults need support so they can do that well.
 
-## How this connects to Annie's Havens
+## How This Connects to Annie's Havens
 
 Annie's Havens describes its care as [child-centred, trauma-informed, culturally responsive, and hands-off](/about-us), meaning physical restraint is never used. That matters because trauma-informed care is not only about what adults believe; it is about what children experience in the home, in the tone of voice, in the response to distress, and in the way safety is created without fear.
 

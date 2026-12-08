@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Picture from '../components/Picture.astro';
+import { Picture } from 'astro:assets';
+import aboutSliderImage1 from '../assets/images/about-slider-image-1.jpg';
 import Icon from '../components/Icon.astro';
 import ReadMore from '../components/ReadMore.astro';
 import CtaBand from '../components/CtaBand.astro';
@@ -32,10 +33,8 @@ const points = [
 >
   <div class="page-banner">
     <Picture
-      base="/images/about-slider-image-1"
+      src={aboutSliderImage1}
       alt="A foster parent and child outdoors"
-      width={1920}
-      height={600}
       formats={['avif', 'webp']}
       widths={[640, 1024, 1440, 1920]}
       sizes="100vw"
@@ -53,6 +52,7 @@ const points = [
   <section class="pad">
     <div class="wrap article">
       <div>
+        <h2 class="visually-hidden">What Fostering Looks Like</h2>
         <div class="prose" style="margin-bottom:40px">
           <p>Annie's Havens was founded by William and Hilda Wilson and named for their daughter, Annie, who lived with significant physical and medical needs. Caring for Annie gave the agency its founding expertise, and supporting children with special needs is still at the heart of what we do. Here's what fostering with us really looks like.</p>
         </div>

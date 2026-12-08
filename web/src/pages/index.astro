@@ -1,7 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
-import Picture from '../components/Picture.astro';
+import { Picture, Image } from 'astro:assets';
+import carousel1 from '../assets/images/carousel1.jpg';
+import mainstreamChildBoy from '../assets/images/mainstream-child-boy.jpg';
+import specialNeedsChild from '../assets/images/special-needs-child.jpg';
+import traumaYouth from '../assets/images/trauma-youth.jpg';
+import hildaWilson from '../assets/images/hilda-wilson.jpg';
 import ContactForm from '../components/ContactForm.astro';
 import { site } from '../data/site';
 
@@ -36,27 +41,24 @@ const faqs = [
 const programs = [
   {
     title: 'Mainstream',
-    base: '/images/mainstream-child-boy',
-    formats: ['avif', 'webp'] as ('avif' | 'webp')[],
+    image: mainstreamChildBoy,
     alt: 'A happy young child playing',
     body: 'Every child in care carries some emotional weight - leaving home and being placed with new people is hard. “Mainstream” simply describes children without a known diagnosis or serious acting-out behaviours. It’s often the most straightforward fostering, though these referrals are a smaller share of what we see.',
     href: '/care-programs#mainstream',
   },
   {
     title: 'Special Needs',
-    base: '/images/special-needs-child',
-    formats: [] as ('avif' | 'webp')[],
+    image: specialNeedsChild,
     alt: 'A child receiving attentive care',
     body: 'Many foster children in Ontario live with a developmental, physical, or mental-health need. These homes require extra training and support, and Annie’s Havens is proud to offer one of the most highly regarded special-needs programs in the province - our homes are consistently commended for their care.',
     href: '/care-programs#special-needs',
   },
   {
     title: 'Trauma-Focused',
-    base: '/images/trauma-youth',
-    formats: [] as ('avif' | 'webp')[],
+    image: traumaYouth,
     alt: 'A thoughtful teenager outdoors',
     body: 'The need for trauma-focused homes has grown sharply, and they’re in short supply. Caregivers complete a trauma-focused curriculum before accepting referrals. The challenge is real - so are the rewards. This program is provided by our sister agency, Safe Harbours Family Treatment Homes.',
-    href: site.sisterAgency.url,
+    href: '/care-programs#trauma-focused',
   },
 ];
 
@@ -85,10 +87,8 @@ const supports = [
       </div>
       <div class="hero-media">
         <Picture
-          base="/images/carousel1"
+          src={carousel1}
           alt="A foster family walking together, holding hands"
-          width={600}
-          height={400}
           formats={['avif', 'webp']}
           widths={[640, 1024, 1440, 1920]}
           sizes="(min-width: 920px) 540px, 100vw"
@@ -126,13 +126,13 @@ const supports = [
           <div class="ic"><Icon name="home" /></div>
           <h3>I Want to Foster</h3>
           <p>You have room in your home and your life for a child who needs stability. We'll guide you from your very first question through your first placement - and well beyond.</p>
-          <a class="more" href="#how">Start Fostering <span class="arr">→</span></a>
+          <a class="more" href="#how">Start Fostering <span class="arr" aria-hidden="true">→</span></a>
         </div>
         <div class="panel dark reveal">
           <div class="ic"><Icon name="briefcase" /></div>
           <h3>I Work with Children</h3>
           <p>Social workers, Children's Aid Societies, schools and community partners - connect with us to refer a child, coordinate care, or explore working together.</p>
-          <a class="more" href="/referral-sources">Partner with Us <span class="arr">→</span></a>
+          <a class="more" href="/referral-sources">Partner with Us <span class="arr" aria-hidden="true">→</span></a>
         </div>
       </div>
     </div>
@@ -164,12 +164,12 @@ const supports = [
         {programs.map((p) => (
           <article class="prog-row reveal">
             <div class="prog-media">
-              <Picture base={p.base} formats={p.formats} alt={p.alt} width={800} height={600} loading="lazy" />
+              <Picture src={p.image} formats={['avif', 'webp']} widths={[480, 640]} sizes="(max-width: 920px) 100vw, 540px" alt={p.alt} loading="lazy" />
             </div>
             <div class="prog-text">
               <h3>{p.title}</h3>
               <p>{p.body}</p>
-              <a class="more" href={p.href}>Learn More <span class="arr">→</span></a>
+              <a class="more" href={p.href}>Learn More <span class="arr" aria-hidden="true">→</span></a>
             </div>
           </article>
         ))}
@@ -195,7 +195,7 @@ const supports = [
   <!-- FOUNDER QUOTE -->
   <section class="pad quote">
     <div class="wrap quote-grid">
-      <img class="portrait reveal" src="/images/hilda-wilson.jpg" alt="Hilda Wilson, founder of Annie's Havens" width="420" height="420" loading="lazy" decoding="async" />
+      <Image class="portrait reveal" src={hildaWilson} alt="Hilda Wilson, founder of Annie's Havens" widths={[440, 640]} sizes="(max-width: 920px) 100vw, 440px" loading="lazy" />
       <div class="reveal">
         <blockquote class="serif">"My late husband William and I had been foster parents since 1991, and in 2004 we founded Annie's Havens. It has always been our mission to make sure children leave care with the best chances for success. Having been foster parents ourselves, we truly understand the daily lives of our families."</blockquote>
         <div class="who">Hilda Wilson<span>Founder of Annie's Havens · fostering since 1991</span></div>
@@ -213,11 +213,11 @@ const supports = [
         {faqs.map((f, i) => (
           <div class="faq-item">
             <button class="faq-q" type="button" aria-expanded="false" id={`faq-q-${i}`} aria-controls={`faq-a-${i}`}>{f.q}<span class="pm" aria-hidden="true"></span></button>
-            <div class="faq-a" id={`faq-a-${i}`} role="region" aria-labelledby={`faq-q-${i}`}><div><p>{f.a}</p></div></div>
+            <div class="faq-a" id={`faq-a-${i}`}><div><p>{f.a}</p></div></div>
           </div>
         ))}
       </div>
-      <p style="margin-top:28px"><a class="btn btn-out" href="/faq">See All Questions →</a></p>
+      <p style="margin-top:28px"><a class="btn btn-out" href="/faq">See All Questions <span aria-hidden="true">→</span></a></p>
     </div>
   </section>
 

@@ -27,14 +27,22 @@
   --shadow: 0 14px 40px -22px rgba(27, 42, 56, 0.45);
   --r: 14px;
 
-  --font-body: "Mulish", system-ui, -apple-system, sans-serif;
-  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+  /* Self-hosted through Astro's Fonts API (astro.config.mjs); each variable
+     already includes its fallback fonts. */
+  --font-body: var(--font-mulish);
+  --font-serif: var(--font-fraunces);
 
   --wrap: 1200px;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+/* Anchor targets and focused fields (#contact, FAQ topics, policy sections)
+   land below the sticky 78px header instead of under it (main itself is the
+   skip link's target). Only inside <main>:
+   on the page as a whole it would also apply to the header's own buttons and
+   scroll the page up whenever one of them gets focus. */
+main, main [id], main :focus { scroll-margin-top: 96px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
@@ -51,7 +59,9 @@ body {
 h1, h2, h3 { font-family: var(--font-serif); line-height: 1.12; letter-spacing: -0.015em; font-weight: 800; }
 .serif { font-family: var(--font-serif); }
 a { color: inherit; text-decoration: none; }
-img { display: block; max-width: 100%; }
+/* height:auto lets each image's CSS shape (aspect-ratio) win over its
+   width/height attributes, which then only reserve space while it loads. */
+img { display: block; max-width: 100%; height: auto; }
 
 :focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; border-radius: 4px; }
 
@@ -96,6 +106,8 @@ img { display: block; max-width: 100%; }
 .js .reveal { opacity: 0; transform: translateY(10px); transition: opacity 1.1s ease, transform 1.1s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
 .js .reveal.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .js .reveal { opacity: 1; transform: none; } }
+/* Printing doesn't scroll, so sections waiting to fade in would print blank. */
+@media print { .js .reveal { opacity: 1; transform: none; } }
 
 /* ---------- hero entrance (one-time, on load) ---------- */
 @keyframes riseIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
@@ -297,7 +309,10 @@ section.pad { padding: 88px 0; }
 .faq-item.open .pm::before { background: #fff; }
 .faq-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.3s ease; }
 .faq-item.open .faq-a { grid-template-rows: 1fr; }
-.faq-a > div { overflow: hidden; }
+.faq-a > div { overflow: hidden; visibility: hidden; transition: visibility 0.3s; }
+/* Closed answers are hidden from screen readers too; visibility waits for the
+   closing animation, and turns on at once when opening. */
+.faq-item.open .faq-a > div { visibility: visible; transition: visibility 0s; }
 .faq-a p { padding: 0 0 22px; color: var(--muted); max-width: 62ch; }
 .faq-a p + p { padding-top: 0; }
 
@@ -305,7 +320,9 @@ section.pad { padding: 88px 0; }
 .cta { background: linear-gradient(135deg, var(--slate) 0%, var(--slate-dd) 100%); color: #fff; }
 .cta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
 .cta h2 { font-size: clamp(2rem, 3.6vw, 2.9rem); color: #fff; }
-.cta p { color: var(--on-dark-muted); margin-top: 14px; font-size: 1.06rem; max-width: 40ch; }
+/* Not the white contact-form card inside the band: there it made the form's
+   intro a narrow column and its error message pale on white. */
+.cta p:not(.form-card p) { color: var(--on-dark-muted); margin-top: 14px; font-size: 1.06rem; max-width: 40ch; }
 .ways { margin-top: 28px; display: grid; gap: 14px; }
 .way { display: flex; gap: 14px; align-items: center; color: var(--on-dark); font-weight: 700; }
 .way a { color: inherit; }
@@ -316,7 +333,7 @@ section.pad { padding: 88px 0; }
 /* One surface that morphs between the form and the success message. */
 .form-card { background: #fff; border-radius: 18px; overflow: hidden; transition: height 0.5s cubic-bezier(0.22, 0.61, 0.36, 1); }
 form.contact { padding: 34px; color: var(--ink); }
-form.contact h3 { font-size: 1.3rem; margin-bottom: 6px; }
+form.contact :is(h2, h3) { font-size: 1.3rem; margin-bottom: 6px; }
 form.contact .sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 22px; }
 .frow { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .field { margin-bottom: 16px; }
@@ -330,11 +347,15 @@ form.contact .sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 22px
 .errmsg { color: var(--coral-d); font-size: 0.78rem; font-weight: 700; margin-top: 6px; display: none; }
 .field.err .errmsg { display: block; }
 .cf-turnstile { margin-top: 16px; min-height: 65px; }
+/* Turnstile's flexible widget is at least 300px wide. On narrow phones the
+   form is narrower than that, so let the widget reach into the form's side
+   padding instead of being cut off by the card. */
+.cf-turnstile { margin-inline: min(0px, calc((100% - 300px) / 2)); }
 .form-error { color: var(--coral-d); font-weight: 700; font-size: 0.9rem; margin-top: 12px; }
 .form-error:empty { display: none; }
 .form-ok { padding: 52px 34px; text-align: center; display: none; }
 .form-ok.show { display: block; animation: okIn 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-.form-ok h3 { color: var(--slate-d); font-size: 1.6rem; margin-bottom: 10px; }
+.form-ok :is(h2, h3) { color: var(--slate-d); font-size: 1.6rem; margin-bottom: 10px; }
 .form-ok p { color: var(--muted); max-width: 40ch; margin: 0 auto; }
 .form-ok .btn { margin-top: 24px; }
 .ok-check { width: 60px; height: 60px; display: block; margin: 0 auto 18px; }
@@ -468,7 +489,7 @@ form.contact .sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 22px
 
 /* care programs detail sections */
 .programs-detail { display: grid; gap: 64px; }
-.programs-detail .prog-row { align-items: start; scroll-margin-top: 120px; }
+.programs-detail .prog-row { align-items: start; }
 .programs-detail .prog-text h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin-bottom: 8px; }
 .programs-detail .prog-text .lead { font-size: 1.1rem; font-weight: 700; color: var(--slate); margin-bottom: 14px; }
 .programs-detail .prog-text p { color: var(--muted); }
@@ -505,7 +526,6 @@ form.contact .sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 22px
 
 /* program description (long regulatory doc) */
 .doc-ref { font-size: 0.85rem; color: var(--muted); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin-bottom: 30px; }
-.doc-section { scroll-margin-top: 110px; }
 .doc-section + .doc-section { margin-top: 42px; }
 .doc-section h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); margin-bottom: 12px; }
 .doc-section p { color: var(--ink); line-height: 1.7; }
@@ -569,7 +589,7 @@ form.contact .sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 22px
 
 /* faq page groups + aside nav */
 .faq-group + .faq-group { margin-top: 44px; }
-.faq-group h2 { font-size: clamp(1.4rem, 2.4vw, 1.75rem); margin-bottom: 6px; scroll-margin-top: 110px; }
+.faq-group h2 { font-size: clamp(1.4rem, 2.4vw, 1.75rem); margin-bottom: 6px; }
 .aside-nav { list-style: none; }
 .aside-nav li { border-top: 1px solid var(--line); }
 .aside-nav li:first-child { border-top: 0; }
@@ -796,6 +816,7 @@ form.contact .sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 22px
   cursor: pointer; position: relative; padding: 0;
   transition: border-color 0.18s, color 0.18s, transform 0.18s;
 }
+.share-btn[hidden] { display: none; }
 .share-btn svg { width: 18px; height: 18px; fill: currentColor; display: block; }
 .share-btn:hover { border-color: var(--coral); color: var(--coral-d); transform: translateY(-2px); }
 .share-copy .copied {
@@ -841,7 +862,7 @@ form.contact .sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 22px
 
 /* ---- figure (::figure) ---- */
 .article-figure { margin: 2em 0; }
-.article-figure picture { display: block; }
+.article-figure-media { display: block; }
 .article-figure img {
   width: 100%; height: auto; display: block;
   border-radius: var(--r); box-shadow: var(--shadow);

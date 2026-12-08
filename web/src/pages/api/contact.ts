@@ -6,7 +6,7 @@ import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { forwardToFileDrop } from '../../lib/filedrop';
 import { DEFAULT_CONTACT_TO, DEFAULT_FROM, SOURCE, resendApiKey } from '../../lib/resend';
-import { FIELD_MAX_LENGTH, MESSAGE_MAX_LENGTH, MESSAGE_TOO_LONG, isValidEmail, isValidPhone } from '../../lib/form';
+import { FIELD_MAX_LENGTH, FOSTER_PARENT_ROLE, MESSAGE_MAX_LENGTH, MESSAGE_TOO_LONG, isValidEmail, isValidPhone } from '../../lib/form';
 import { readBody } from '../../lib/read-body';
 
 // On-demand: runs as a Cloudflare Worker route, not prerendered.
@@ -36,7 +36,7 @@ const field = (data: Record<string, unknown>, key: string) => {
 const oneLine = (s: string) => s.replace(/[\r\n]+/g, ' ');
 
 // Which field to name when one is too long.
-const FIELD_LABELS = { first: 'first name', last: 'last name', email: 'email address', phone: 'phone number', role: 'role' } as const;
+const FIELD_LABELS = { first: 'first name', last: 'last name', email: 'email address', phone: 'phone number', role: 'role', region: 'city or region' } as const;
 
 // The Worker's ctx.waitUntil, which keeps work running after the reply. The
 // Cloudflare adapter puts the Worker's context on `locals.cfContext`.
@@ -73,6 +73,7 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
   const email = field(data, 'email');
   const phone = field(data, 'phone');
   const role = oneLine(field(data, 'role'));
+  const region = oneLine(field(data, 'region'));
   const message = field(data, 'msg') || field(data, 'message');
   const token = field(data, 'token');
 
@@ -101,18 +102,29 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
   if (message.length > MESSAGE_MAX_LENGTH) {
     return json({ ok: false, error: `${MESSAGE_TOO_LONG}, or call us.` }, 422);
   }
-  const values = { first, last, email, phone, role };
+  const values = { first, last, email, phone, role, region };
   const tooLong = (Object.keys(values) as (keyof typeof values)[]).find((k) => values[k].length > FIELD_MAX_LENGTH);
   if (tooLong) {
     return json({ ok: false, error: `Your ${FIELD_LABELS[tooLong]} is too long. Please shorten it and try again.` }, 422);
   }
+  // Someone thinking about fostering is asked what the Safe Harbours
+  // recruitment form asks: full name, email, phone, and closest city or
+  // region; the message is optional for them.
+  const fosterParent = role === FOSTER_PARENT_ROLE;
   const missing: string[] = [];
   if (!first) missing.push('your first name');
+  if (fosterParent && !last) missing.push('your last name');
   if (email && !isValidEmail(email)) missing.push('a valid email address');
   if (phone && !isValidPhone(phone)) missing.push('a 10-digit phone number');
-  if (!email && !phone) missing.push('an email or phone number');
+  if (fosterParent) {
+    if (!email) missing.push('your email address');
+    if (!phone) missing.push('your phone number');
+    if (!region) missing.push('your closest city or region');
+  } else if (!email && !phone) {
+    missing.push('an email or phone number');
+  }
   if (!role) missing.push('what brings you here');
-  if (!message) missing.push('a message');
+  if (!message && !fosterParent) missing.push('a message');
   if (missing.length) {
     return json({ ok: false, error: `Please include ${missing.join(', ')}.` }, 422);
   }
@@ -122,8 +134,9 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
     `Name: ${first} ${last}`.trim() + `\n` +
     `Email: ${email || '(not provided)'}\n` +
     `Phone: ${phone || '(not provided)'}\n` +
-    `I am a: ${role}\n\n` +
-    `${message}\n`;
+    `I am a: ${role}\n` +
+    `Closest city or region: ${region || '(not provided)'}\n\n` +
+    `${message || '(no message)'}\n`;
 
   // 3) Send via Resend. The visitor's answer depends only on this email.
   const sending = emailInquiry(first, last, email, text);
@@ -134,7 +147,7 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
   // it still runs if Resend hangs and the visitor gives up waiting.
   forwardToFileDrop(
     keepAlive(locals),
-    { first, last, email, phone, role, message },
+    { first, last, email, phone, role, region, message },
     text,
     sending.then((reply) => reply.ok).catch(() => false),
   );

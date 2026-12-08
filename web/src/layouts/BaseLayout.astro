@@ -4,6 +4,7 @@ import TopBar from '../components/TopBar.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import ConsentBanner from '../components/ConsentBanner.astro';
+import { Font } from 'astro:assets';
 import '../styles/global.css';
 
 interface Props {
@@ -73,12 +74,8 @@ const orgSchema = {
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@annieshavens" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..900&family=Mulish:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <Font cssVariable="--font-fraunces" preload />
+    <Font cssVariable="--font-mulish" preload />
 
     <script type="application/ld+json" set:html={JSON.stringify(orgSchema)} />
   </head>
@@ -114,7 +111,7 @@ const orgSchema = {
         if (!a) return;
         const href = a.getAttribute('href') || '';
         const event = href.startsWith('tel:') ? 'phone_call_click' : 'email_click';
-        (window as any).gtag?.('event', event, { link_url: href });
+        window.gtag?.('event', event, { link_url: href });
       });
 
       // Accordion (single-open) — works for any .faq-item on the page.

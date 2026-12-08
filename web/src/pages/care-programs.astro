@@ -1,6 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Picture from '../components/Picture.astro';
+import { Picture } from 'astro:assets';
+import aboutSliderImage2 from '../assets/images/about-slider-image-2.jpg';
+import mainstreamChildBoy from '../assets/images/mainstream-child-boy.jpg';
+import specialNeedsChild from '../assets/images/special-needs-child.jpg';
+import traumaYouth from '../assets/images/trauma-youth.jpg';
+import { site } from '../data/site';
 import ReadMore from '../components/ReadMore.astro';
 import CtaBand from '../components/CtaBand.astro';
 
@@ -26,10 +31,8 @@ const spectrum = [
 >
   <div class="page-banner">
     <Picture
-      base="/images/about-slider-image-2"
+      src={aboutSliderImage2}
       alt="A caregiver and child"
-      width={1920}
-      height={600}
       formats={['avif', 'webp']}
       widths={[640, 1024, 1440, 1920]}
       sizes="100vw"
@@ -49,7 +52,7 @@ const spectrum = [
       <div class="programs-detail">
         <article class="prog-row reveal" id="mainstream">
           <div class="prog-media">
-            <Picture base="/images/mainstream-child-boy" formats={['avif', 'webp']} alt="A happy young child" width={800} height={600} loading="lazy" />
+            <Picture src={mainstreamChildBoy} formats={['avif', 'webp']} widths={[480, 640]} sizes="(max-width: 920px) 100vw, 540px" alt="A happy young child" loading="lazy" />
           </div>
           <div class="prog-text">
             <h2>Mainstream</h2>
@@ -62,7 +65,7 @@ const spectrum = [
 
         <article class="prog-row reveal" id="special-needs">
           <div class="prog-media">
-            <Picture base="/images/special-needs-child" formats={[]} alt="A child receiving attentive care" width={800} height={600} loading="lazy" />
+            <Picture src={specialNeedsChild} formats={['avif', 'webp']} widths={[480, 640]} sizes="(max-width: 920px) 100vw, 540px" alt="A child receiving attentive care" loading="lazy" />
           </div>
           <div class="prog-text">
             <h2>Special Needs</h2>
@@ -79,14 +82,14 @@ const spectrum = [
 
         <article class="prog-row reveal" id="trauma-focused">
           <div class="prog-media">
-            <Picture base="/images/trauma-youth" formats={[]} alt="A thoughtful teenager outdoors" width={800} height={600} loading="lazy" />
+            <Picture src={traumaYouth} formats={['avif', 'webp']} widths={[480, 640]} sizes="(max-width: 920px) 100vw, 540px" alt="A thoughtful teenager outdoors" loading="lazy" />
           </div>
           <div class="prog-text">
             <h2>Trauma-Focused Care</h2>
             <p class="lead">Specialized treatment care, through our sister agency.</p>
             <p>Children and youth with significant trauma-related needs are cared for through our sister agency, Safe Harbours Family Treatment Homes. Trauma-focused foster parents bring a background in child psychology, behavioural therapy, or a Child and Youth Worker credential, and complete a specialized trauma-focused curriculum before their home is licensed, with ongoing in-service training.</p>
             <p>When a referral calls for trauma-focused care, Annie's Havens coordinates with Safe Harbours so the right home is found for the child.</p>
-            <a class="more" href="https://safeharbours.ca" target="_blank" rel="noopener">Visit Safe Harbours <span class="arr" aria-hidden="true">→</span></a>
+            <a class="more" href={site.sisterAgency.url} target="_blank" rel="noopener">Visit Safe Harbours <span class="arr" aria-hidden="true">→</span></a>
           </div>
         </article>
       </div>

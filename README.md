@@ -15,7 +15,9 @@ The whole site lives in [`web/`](./web).
 - **GA4** analytics, loaded only after the visitor accepts the cookie banner.
 - News articles are Markdown files in `web/src/content/news/` (an Astro content collection).
 - Security headers are in `web/public/_headers` and redirects in `web/public/_redirects`.
-- Fonts are Fraunces (headings) and Mulish (body). Design tokens are in `web/src/styles/global.css`.
+- Fonts are Fraunces (headings) and Mulish (body), served from the site itself through Astro's Fonts API. Design tokens are in `web/src/styles/global.css`.
+- Images are in `web/src/assets/images/`. Astro makes the sizes and formats (AVIF, WebP, JPEG) at build time.
+- `web/wrangler.jsonc` pins the Worker's runtime date (`compatibility_date`).
 
 ## Develop
 
@@ -68,7 +70,8 @@ If an alert itself can't be delivered, the `CONTACT_TO` mailbox gets one notice 
 Create `web/src/content/news/<slug>.md`. The filename becomes the URL (`/news/<slug>`). The frontmatter has these fields:
 - `title`, `description` and `date` (YYYY-MM-DD);
 - optionally `author`, which defaults to "Annie's Havens";
-- optionally `youtube`, a video ID.
+- optionally `youtube`, a video ID;
+- optionally `image`, a hero photo in `web/src/assets/images/`, written relative to the article (`../../assets/images/<file>.jpg`), with `imageAlt`.
 
 The article appears on `/news` once it is committed and pushed to `master`.
 

@@ -38,7 +38,7 @@
  *   A highlighted aside that sits apart from the main flow.
  *   :::
  *
- *   ::figure{src="/images/special-needs-group" alt="..." caption="..." widths="640,1024,1440" formats="avif,webp"}
+ *   ::figure{src="../../assets/images/special-needs-group.jpg" alt="..." caption="..." widths="640,1024,1440"}
  */
 
 const text = (value) => ({ type: 'text', value });
@@ -61,33 +61,35 @@ function addClass(node, ...classes) {
 }
 
 function buildFigure(attrs) {
-  const { src, alt = '', caption, widths, formats, width, height } = attrs;
+  const { src, alt = '', caption, widths } = attrs;
   if (!src) return null;
 
-  const base = src.replace(/\.(jpg|jpeg|png|webp|avif)$/i, '');
-  const widthList = (widths || '').split(',').map((w) => w.trim()).filter(Boolean);
-  const formatList = (formats || '').split(',').map((f) => f.trim()).filter(Boolean);
-
-  const srcset = (ext) =>
-    widthList.length ? widthList.map((w) => `${base}-${w}.${ext} ${w}w`).join(', ') : `${base}.${ext}`;
-
-  const sources = formatList.map((fmt) =>
-    el('source', { type: `image/${fmt}`, srcset: srcset(fmt), sizes: '(max-width: 760px) 100vw, 720px' })
-  );
-
-  const img = el('img', {
-    src: `${base}.jpg`,
-    ...(widthList.length ? { srcset: srcset('jpg'), sizes: '(max-width: 760px) 100vw, 720px' } : {}),
-    // width/height reserve space so a lazy figure doesn't shift layout (CLS).
-    ...(width ? { width } : {}),
-    ...(height ? { height } : {}),
+  // A path relative to the article (../../assets/images/x.jpg) becomes a
+  // Markdown image node, which Astro's image pipeline picks up after this
+  // plugin: it checks the file exists, sets width/height, converts it to webp
+  // and builds the srcset from `widths`. (Markdown can't use <Picture>, so
+  // there is one modern format plus the srcset.)
+  const widthList = (widths || '')
+    .split(',')
+    .map((w) => Number(w.trim()))
+    .filter((w) => Number.isFinite(w) && w > 0);
+  // Only a relative path is Astro's to optimize; a /public path or a URL is a
+  // plain <img>, and Astro's own `widths`/`sizes` would be invalid HTML there.
+  const local = !/^(\/|[a-z]+:)/i.test(src);
+  const img = {
+    type: 'image',
+    url: src,
     alt,
-    loading: 'lazy',
-    decoding: 'async',
-  });
+    data: {
+      hProperties: {
+        ...(local && widthList.length ? { widths: widthList, sizes: '(max-width: 760px) 100vw, 720px' } : {}),
+        loading: 'lazy',
+        decoding: 'async',
+      },
+    },
+  };
 
-  const picture = el('picture', {}, [...sources, img]);
-  const children = [picture];
+  const children = [el('span', { className: ['article-figure-media'] }, [img])];
   if (caption) children.push(el('figcaption', {}, [text(caption)]));
 
   return el('figure', { className: ['article-figure'] }, children);

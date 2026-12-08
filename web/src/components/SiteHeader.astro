@@ -1,10 +1,12 @@
 ---
+import { Image } from 'astro:assets';
 import { site, nav } from '../data/site';
+import logo from '../assets/images/logo-300-300.png';
 ---
 <header class="site-header">
   <div class="wrap nav">
     <a class="brand" href="/">
-      <img src="/images/logo-300-300.png" alt="" width="44" height="44" />
+      <Image src={logo} alt="" width={44} height={44} densities={[1, 2]} loading="eager" />
       <span>
         <b>{site.name}</b>
         <span class="sub">{site.tagline}</span>
@@ -75,11 +77,42 @@ import { site, nav } from '../data/site';
   const btn = document.getElementById('menuBtn');
   const drawer = document.getElementById('drawer');
   if (btn && drawer) {
-    const open = () => { drawer.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden'; };
-    const close = () => { drawer.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); document.body.style.overflow = ''; };
+    const panel = drawer.querySelector<HTMLElement>('.drawer-panel');
+    const focusables = () =>
+      Array.from(panel?.querySelectorAll<HTMLElement>('a[href], button') ?? []);
+    const isOpen = () => drawer.classList.contains('open');
+    // The menu is a modal dialog: focus moves into it, Tab stays inside it,
+    // and closing it returns focus to the menu button.
+    const open = () => {
+      drawer.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden';
+      drawer.querySelector<HTMLElement>('.drawer-close')?.focus();
+    };
+    // `restore` is false when a link closes the menu, since the page changes
+    // (except the phone link, which stays on this page).
+    const close = (restore = true) => {
+      if (!isOpen()) return;
+      drawer.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); document.body.style.overflow = '';
+      // The button is in the sticky header, so it's on screen: don't scroll.
+      if (restore) btn.focus({ preventScroll: true });
+    };
     btn.addEventListener('click', open);
-    drawer.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', close));
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    drawer.querySelectorAll('[data-close]').forEach((el) =>
+      el.addEventListener('click', () => close(!(el instanceof HTMLAnchorElement) || el.protocol === 'tel:')),
+    );
+    document.addEventListener('keydown', (e) => {
+      if (!isOpen()) return;
+      if (e.key === 'Escape') { close(); return; }
+      if (e.key !== 'Tab') return;
+      const items = focusables();
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (!first || !last) return;
+      if (e.shiftKey && (document.activeElement === first || !panel?.contains(document.activeElement))) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !panel?.contains(document.activeElement))) {
+        e.preventDefault(); first.focus();
+      }
+    });
   }
 
   // Keep desktop dropdown aria-expanded in sync (menus open on hover/focus via CSS).
