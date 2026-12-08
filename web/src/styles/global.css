@@ -320,7 +320,9 @@ section.pad { padding: 88px 0; }
 .cta { background: linear-gradient(135deg, var(--slate) 0%, var(--slate-dd) 100%); color: #fff; }
 .cta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
 .cta h2 { font-size: clamp(2rem, 3.6vw, 2.9rem); color: #fff; }
-.cta p { color: var(--on-dark-muted); margin-top: 14px; font-size: 1.06rem; max-width: 40ch; }
+/* Not the white contact-form card inside the band: there it made the form's
+   intro a narrow column and its error message pale on white. */
+.cta p:not(.form-card p) { color: var(--on-dark-muted); margin-top: 14px; font-size: 1.06rem; max-width: 40ch; }
 .ways { margin-top: 28px; display: grid; gap: 14px; }
 .way { display: flex; gap: 14px; align-items: center; color: var(--on-dark); font-weight: 700; }
 .way a { color: inherit; }
