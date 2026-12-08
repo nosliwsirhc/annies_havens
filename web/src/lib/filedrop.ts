@@ -179,7 +179,7 @@ async function alert(failure: Failure, inquiryText: string, emailSent: Promise<b
   const sent = await Promise.race([emailSent, sleep(3_000).then(() => null)]);
   const emailLine =
     sent === true
-      ? 'sent, so it has this inquiry too.'
+      ? 'accepted for delivery, so it should have this inquiry too (a separate delivery alert follows if it is not delivered).'
       : sent === false
         ? 'NOT sent either. This alert is the only copy of the inquiry.'
         : 'still sending when this alert was written. Check the recruitment mailbox for it.';
