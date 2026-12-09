@@ -97,7 +97,12 @@ const discard = (res: Response) => res.body?.cancel().catch(() => {});
 // so nothing the visitor typed reaches the log.
 const token = (v: unknown) => (typeof v === 'string' && /^[\w.:-]{1,64}$/.test(v) ? v : '');
 
-/** FileDrop's answers are JSON (problems are application/problem+json with a `code` and maybe a `field`). */
+/**
+ * FileDrop's answers are JSON (problems are application/problem+json with a
+ * `code` and maybe a `field`). A body that isn't JSON is null; a body that
+ * breaks off while being read throws, so deliver() retries it like any other
+ * network failure.
+ */
 async function readAnswer(res: Response): Promise<unknown> {
   if (!isJson(res)) {
     await discard(res);
@@ -105,8 +110,9 @@ async function readAnswer(res: Response): Promise<unknown> {
   }
   try {
     return (await res.json()) as unknown;
-  } catch {
-    return null;
+  } catch (err) {
+    if (err instanceof SyntaxError) return null;
+    throw err;
   }
 }
 

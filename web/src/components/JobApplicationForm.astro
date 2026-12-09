@@ -13,7 +13,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x0000000000000000
 <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
 <div class="form-card" id="job-card">
-  <form class="contact" id="job-form" novalidate data-email={site.newHomesEmail} data-max-bytes={MAX_RESUME_BYTES} data-refused={RESUME_REFUSED}>
+  <form class="contact" id="job-form" method="post" action="/api/apply" enctype="multipart/form-data" novalidate data-email={site.newHomesEmail} data-max-bytes={MAX_RESUME_BYTES} data-refused={RESUME_REFUSED}>
     <h2>Apply to Annie's Havens</h2>
     <p class="sub">Fields marked <span class="req" aria-hidden="true">*</span> are required. The questions help us get to know you; no answer rules anyone out.</p>
     <div class="frow">

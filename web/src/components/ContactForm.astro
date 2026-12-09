@@ -17,7 +17,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x0000000000000000
 <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
 <div class="form-card" id="form-card">
-  <form class="contact" id="contact-form" novalidate data-phone={site.phone}>
+  <form class="contact" id="contact-form" method="post" action="/api/contact" novalidate data-phone={site.phone}>
     <Heading>Send Us a Message</Heading>
     <p class="sub">Fields marked <span class="req" aria-hidden="true">*</span> are required. For most messages an email or a phone number is fine. If you're thinking about fostering, we'll ask for a little more, so a member of our team can reach you.</p>
     <div class="field"><label for="f-role">I am a… <span class="req" aria-hidden="true">*</span></label>
