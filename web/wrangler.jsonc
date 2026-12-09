@@ -7,10 +7,9 @@
   // The Workers runtime version the site is tested against. Cloudflare's
   // advice is to pin it and move it on purpose; without it, the adapter used
   // whatever date the installed wrangler shipped with.
-  "compatibility_date": "2026-11-10",
-  // Secrets are set on the Worker and all optional, so none is required. An
-  // explicit list also stops `npm run cf-types` from typing whatever is in a
-  // local .dev.vars as required (the optional secrets are typed in
-  // src/env.d.ts instead).
-  "secrets": { "required": [] }
+  "compatibility_date": "2026-11-10"
+  // No "secrets" list: with one, local dev loads only the secrets it names
+  // from .dev.vars, and every secret here is optional. The optional secrets
+  // are typed in src/env.d.ts; `npm run cf-types` reads no secrets file
+  // (--env-file=/dev/null), so a local .dev.vars can't make them required.
 }

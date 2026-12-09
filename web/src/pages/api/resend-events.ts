@@ -1,5 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
+import { oneLine } from '../../lib/form';
+import { json } from '../../lib/json-response';
 import { readBody } from '../../lib/read-body';
 import { DEFAULT_CONTACT_TO, DEFAULT_FROM, SOURCE, alertRecipients, resendApiKey, sendEmail } from '../../lib/resend';
 import { importWebhookKey, isSignedWebhook } from '../../lib/webhook-signature';
@@ -19,7 +21,6 @@ const SUPPRESSIONS = 'https://resend.com/emails/suppressions';
 
 type Details = Record<string, unknown>;
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
-const oneLine = (s: string) => s.replace(/[\r\n]+/g, ' ');
 // "Name <a@example.com>" or "a@example.com", compared as "a@example.com".
 const bareAddress = (s: string) => (s.match(/<([^>]+)>/)?.[1] ?? s).trim().toLowerCase();
 
@@ -58,8 +59,6 @@ const ALERTS: Record<string, { title: string; happened: string; what: string; to
   },
 };
 
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
 // Resend's log is the only other copy of a lost email (besides FileDrop, once
 // FILEDROP_ENQUIRY_KEY is set).
@@ -177,7 +176,7 @@ export const POST: APIRoute = async ({ request }) => {
   // The email the event is about: the lost inquiry, or for a failed alert, the
   // alert (which holds the inquiry). Only this site's own emails are read back
   // and forwarded; the webhook covers the whole Resend account.
-  const ours = source === SOURCE.inquiry || isAlert;
+  const ours = source === SOURCE.inquiry || source === SOURCE.application || isAlert;
   const message = apiKey && emailId && ours ? await readEmailText(apiKey, emailId) : null;
   let outgoing: { to: string[]; subject: string; text: string; source: string; idempotencyKey: string };
   if (isAlert) {
@@ -204,15 +203,16 @@ export const POST: APIRoute = async ({ request }) => {
     // Every email the site sends is tagged, so an untagged one came from
     // elsewhere (the Resend dashboard, or before tags were added).
     const inquiry = source === SOURCE.inquiry;
+    const application = source === SOURCE.application;
     outgoing = {
       to: alertTo,
-      subject: `${inquiry ? 'Website inquiry' : 'Email'} ${alert.title}: ${subject || type}`,
+      subject: `${inquiry ? 'Website inquiry' : application ? 'Job application' : 'Email'} ${alert.title}: ${subject || type}`,
       text:
-        `${inquiry ? "An inquiry from the website's contact form" : "An email from the agency's Resend account"} ${alert.happened}.\n\n` +
+        `${inquiry ? "An inquiry from the website's contact form" : application ? "A job application from the website's Careers page (its résumé was attached; Resend's log has it)" : "An email from the agency's Resend account"} ${alert.happened}.\n\n` +
         facts +
         `\nWhat to do: ${alert.todo}\n\n` +
         (message !== null
-          ? `The email:\n\n${message.slice(0, 20000)}\n`
+          ? `The email:\n\n${message.slice(0, 20000)}\n` + (application ? `\nThe résumé was attached; download it from Resend's log (link above). ${KEEP}\n` : '')
           : `The email itself is in Resend's log (link above). ${KEEP}\n`),
       source: SOURCE.alert,
       // Resend retries an event until it gets a 2xx, each time with the same

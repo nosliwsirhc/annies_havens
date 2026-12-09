@@ -22,5 +22,8 @@ declare namespace Cloudflare {
     // Inquiries sent to FileDrop (src/lib/filedrop.ts). Off while the key is unset.
     FILEDROP_ENQUIRY_KEY?: string;
     FILEDROP_URL?: string;
+    // Job applications to FileDrop: "on" once FileDrop takes them (they come
+    // after its inquiries). The Careers form emails the recruitment mailbox either way.
+    FILEDROP_JOB_APPLICATIONS?: string;
   }
 }

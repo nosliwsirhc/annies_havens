@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import JobApplicationForm from '../components/JobApplicationForm.astro';
+import Icon from '../components/Icon.astro';
+import ReadMore from '../components/ReadMore.astro';
+import { site } from '../data/site';
+
+const readMore = [
+  { href: '/about-us', label: 'About Annie’s Havens' },
+  { href: '/care-programs', label: 'Our Care Programs' },
+  { href: '/program-description', label: 'Program Description' },
+  { href: '/contact-us', label: 'Contact Us' },
+];
+---
+<BaseLayout
+  title="Careers | Annie's Havens"
+  description="Work with Annie's Havens, an Ontario foster care agency supporting children and youth with developmental, physical, and medical needs. Apply online with your résumé."
+>
+  <PageHeader
+    title="Careers"
+    intro="Our team works alongside foster families across Ontario so that children and youth with developmental, physical, and medical needs have a safe, stable home. If you'd like to be part of that work, we'd love to hear from you."
+  />
+
+  <section class="pad">
+    <div class="wrap article">
+      <JobApplicationForm />
+
+      <aside class="aside">
+        <div class="aside-card">
+          <h3>Applying</h3>
+          <p>Send us your résumé and a few details about your experience. A member of our team reads every application and will be in touch if there's a role that fits.</p>
+        </div>
+        <div class="aside-card">
+          <h3>Questions?</h3>
+          <ul class="aside-facts">
+            <li><Icon name="mail" /><a href={`mailto:${site.newHomesEmail}`}>{site.newHomesEmail}</a></li>
+            <li><Icon name="phone" /><a href={site.phoneHref}>{site.phone}</a></li>
+            <li><Icon name="pin" />{site.address.street}, {site.address.city}, {site.address.region}</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <ReadMore links={readMore} />
+</BaseLayout>

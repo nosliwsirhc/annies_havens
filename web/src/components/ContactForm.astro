@@ -17,7 +17,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x0000000000000000
 <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
 <div class="form-card" id="form-card">
-  <form class="contact" id="contact-form" novalidate data-phone={site.phone}>
+  <form class="contact" id="contact-form" method="post" action="/api/contact" novalidate data-phone={site.phone}>
     <Heading>Send Us a Message</Heading>
     <p class="sub">Fields marked <span class="req" aria-hidden="true">*</span> are required. For most messages an email or a phone number is fine. If you're thinking about fostering, we'll ask for a little more, so a member of our team can reach you.</p>
     <div class="field"><label for="f-role">I am a… <span class="req" aria-hidden="true">*</span></label>
@@ -58,6 +58,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x0000000000000000
     FIELD_MAX_LENGTH, FIELD_TOO_LONG, FOSTER_PARENT_ROLE, MESSAGE_MAX_LENGTH, MESSAGE_TOO_LONG,
     formatPhoneWithCaret, isValidEmail, isValidPhone,
   } from '../lib/form';
+  import { fieldErrors, formAlert, morph as morphCard } from '../lib/form-ui';
 
   // Every field, in the order errors are shown and focused.
   const FIELDS = ['role', 'first', 'last', 'email', 'phone', 'region', 'msg'];
@@ -68,41 +69,8 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x0000000000000000
     const phoneInput = document.getElementById('f-phone') as HTMLInputElement | null;
     const formError = document.getElementById('form-error') as HTMLElement | null;
     const val = (n: string) => ((form.elements.namedItem(n) as HTMLInputElement | null)?.value ?? '').trim();
-    const setErr = (n: string, msg: string) => {
-      const field = document.getElementById('f-' + n)?.closest('.field');
-      const input = document.getElementById('f-' + n);
-      const errEl = document.getElementById('err-' + n);
-      if (msg) {
-        field?.classList.add('err');
-        input?.setAttribute('aria-invalid', 'true');
-        // Point the field at its error only while it shows one: text that
-        // aria-describedby names is read even when hidden, so a permanent
-        // link made screen readers announce "Required" with no error (#21).
-        input?.setAttribute('aria-describedby', 'err-' + n);
-        if (errEl) errEl.textContent = msg;
-      } else {
-        field?.classList.remove('err');
-        input?.removeAttribute('aria-invalid');
-        input?.removeAttribute('aria-describedby');
-      }
-    };
-    // True when field `n` already shows exactly `msg`. Rewriting an error's
-    // text makes screen readers announce it again (the errors are role=alert),
-    // so the same message isn't written twice.
-    const isShowing = (n: string, msg: string) =>
-      !!document.getElementById('f-' + n)?.closest('.field')?.classList.contains('err') &&
-      document.getElementById('err-' + n)?.textContent === msg;
-    // A pending re-announcement (see announceFormError) is cancelled by any
-    // newer form message, or by clearing it, so it can't overwrite them.
-    let announceFrame = 0;
-    const showFormError = (m: string) => { cancelAnimationFrame(announceFrame); if (formError) formError.textContent = m; };
-    const clearFormError = () => { cancelAnimationFrame(announceFrame); if (formError) formError.textContent = ''; };
-    // Say a message in the form's alert even if it's the same text as last
-    // time: clear it now and set it on the next frame, so it's announced again.
-    const announceFormError = (m: string) => {
-      clearFormError();
-      announceFrame = requestAnimationFrame(() => { if (formError) formError.textContent = m; });
-    };
+    const { setErr, isShowing } = fieldErrors('f-', 'err-');
+    const { show: showFormError, clear: clearFormError, announce: announceFormError } = formAlert(formError);
 
     // Someone thinking about fostering is asked what the Safe Harbours
     // recruitment form asks: last name, email, phone and region required, the
@@ -205,21 +173,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x0000000000000000
 
     const card = document.getElementById('form-card');
     const okEl = document.getElementById('form-ok');
-    const morph = (swap: () => void) => {
-      if (!card) { swap(); return; }
-      const startH = card.offsetHeight;
-      swap();
-      const endH = card.offsetHeight;
-      card.style.height = startH + 'px';
-      void card.offsetHeight;
-      card.style.height = endH + 'px';
-      const done = (e: TransitionEvent) => {
-        if (e.propertyName !== 'height') return;
-        card.style.height = 'auto';
-        card.removeEventListener('transitionend', done);
-      };
-      card.addEventListener('transitionend', done);
-    };
+    const morph = (swap: () => void) => morphCard(card, swap);
 
     // Give up on a send that hasn't answered by then, rather than leave
     // "Sending…" up forever.

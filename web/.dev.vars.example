@@ -30,3 +30,5 @@ ALERT_TO=
 # address with no path (http:// is allowed only in local dev).
 FILEDROP_ENQUIRY_KEY=
 FILEDROP_URL=
+# Job applications to FileDrop as well: "on" once FileDrop takes them.
+FILEDROP_JOB_APPLICATIONS=
