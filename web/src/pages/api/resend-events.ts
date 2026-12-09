@@ -212,7 +212,7 @@ export const POST: APIRoute = async ({ request }) => {
         facts +
         `\nWhat to do: ${alert.todo}\n\n` +
         (message !== null
-          ? `The email:\n\n${message.slice(0, 20000)}\n`
+          ? `The email:\n\n${message.slice(0, 20000)}\n` + (application ? `\nThe résumé was attached; download it from Resend's log (link above). ${KEEP}\n` : '')
           : `The email itself is in Resend's log (link above). ${KEEP}\n`),
       source: SOURCE.alert,
       // Resend retries an event until it gets a 2xx, each time with the same

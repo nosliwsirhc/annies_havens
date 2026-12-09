@@ -112,6 +112,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x0000000000000000
   const FIELDS = ['first', 'last', 'email', 'phone', 'resume', 'years', 'other', 'msg'];
   // A slow phone connection can take a while to upload a 10 MB résumé.
   const SEND_TIMEOUT_MS = 90000;
+  const NOTE_TOO_LONG = `Please keep your note to ${MESSAGE_MAX_LENGTH.toLocaleString('en-CA')} characters or fewer`;
 
   const form = document.getElementById('job-form') as HTMLFormElement | null;
   if (form) {
@@ -140,9 +141,11 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x0000000000000000
       if (!file) errs.resume = 'Please attach your résumé';
       else if (!/\.(pdf|docx)$/i.test(file.name) || file.size < 1 || file.size > maxBytes) errs.resume = refusedMsg;
       const years = val('years');
-      if (years && experienceYears(years) === null) errs.years = `Enter a number of years from 0 to ${MAX_EXPERIENCE_YEARS}`;
+      // A number box shows '' for text it can't read ("5+"), so ask it too.
+      const yearsBox = document.getElementById('j-years') as HTMLInputElement | null;
+      if (yearsBox?.validity.badInput || (years && experienceYears(years) === null)) errs.years = `Enter a number of years from 0 to ${MAX_EXPERIENCE_YEARS}`;
       if (val('other').length > FIELD_MAX_LENGTH) errs.other = FIELD_TOO_LONG;
-      if (val('msg').length > MESSAGE_MAX_LENGTH) errs.msg = `Please keep your note to ${MESSAGE_MAX_LENGTH.toLocaleString('en-CA')} characters or fewer`;
+      if (val('msg').length > MESSAGE_MAX_LENGTH) errs.msg = NOTE_TOO_LONG;
       return errs;
     };
 
@@ -162,7 +165,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x0000000000000000
         // A chosen file is judged at once; other fields' errors clear while
         // typing, except a length error, which shows as soon as it applies.
         const err = errorsFor()[n] || '';
-        if (n === 'resume' || err === FIELD_TOO_LONG) {
+        if (n === 'resume' || err === FIELD_TOO_LONG || err === NOTE_TOO_LONG) {
           if (!err || !isShowing(n, err)) setErr(n, err);
         } else {
           setErr(n, '');

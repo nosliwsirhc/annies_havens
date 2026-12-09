@@ -34,9 +34,11 @@ const MAX_BODY_BYTES = 32 * 1024;
 // (up to 10 seconds).
 const ENQUIRY_BUDGET_MS = 17_000;
 // A job application: the post, the résumé's upload and its retries, together.
-const APPLICATION_BUDGET_MS = 20_000;
+// Like an inquiry's, it leaves room for the alert (up to 3 s waiting on the
+// email's outcome, then up to 10 s to send) inside Cloudflare's 30 seconds.
+const APPLICATION_BUDGET_MS = 17_000;
 // Of which the first post may take at most this long, leaving time to upload.
-const APPLICATION_POST_BUDGET_MS = 10_000;
+const APPLICATION_POST_BUDGET_MS = 9_000;
 const ATTEMPT_TIMEOUT_MS = 6_000;
 // FileDrop's plan: about 8 seconds for each upload of the résumé.
 const UPLOAD_TIMEOUT_MS = 8_000;
@@ -60,14 +62,15 @@ export function keepAliveFrom(locals: unknown): KeepAlive | undefined {
 const setting = (name: 'FILEDROP_ENQUIRY_KEY' | 'FILEDROP_URL' | 'FILEDROP_JOB_APPLICATIONS') => (env[name] ?? '').trim();
 
 /**
- * True when FileDrop takes job applications: it is set up, and
- * FILEDROP_JOB_APPLICATIONS is "on". FileDrop's job applicants come after its
+ * True when FileDrop takes job applications: its key is set, and
+ * FILEDROP_JOB_APPLICATIONS is "on". (A missing FILEDROP_URL is then reported
+ * by the alert, as for inquiries, rather than skipped quietly.) FileDrop's job applicants come after its
  * enquiries; until that part of FileDrop is live it refuses every application,
  * so turning on the inquiry copy must not turn on this one. The Careers form
  * works either way: it always emails the recruitment mailbox.
  */
 export function fileDropTakesApplications(): boolean {
-  return setting('FILEDROP_ENQUIRY_KEY') !== '' && setting('FILEDROP_URL') !== '' && setting('FILEDROP_JOB_APPLICATIONS').toLowerCase() === 'on';
+  return setting('FILEDROP_ENQUIRY_KEY') !== '' && setting('FILEDROP_JOB_APPLICATIONS').toLowerCase() === 'on';
 }
 
 /** Why something didn't reach FileDrop: for the log and the alert, never holding anything the visitor typed. */

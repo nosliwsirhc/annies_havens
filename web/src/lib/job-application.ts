@@ -174,18 +174,19 @@ export async function sha256Hex(bytes: Uint8Array<ArrayBuffer>): Promise<string>
 /**
  * The bytes as base64, for an email attachment. The runtime's own
  * Uint8Array.prototype.toBase64 where it has one (a few milliseconds for
- * 10 MB); otherwise chunks through String.fromCharCode.apply, which is several
- * times quicker than spreading the bytes (processor time is limited per request).
+ * 10 MB). Otherwise each 24 KB chunk (a multiple of 3 bytes, so the pieces
+ * join cleanly) is encoded on its own with String.fromCharCode.apply: quick,
+ * and never a whole-file text copy in memory beside the result.
  */
 export function toBase64(bytes: Uint8Array): string {
   const native = (bytes as Uint8Array & { toBase64?: () => string }).toBase64;
   if (typeof native === 'function') return native.call(bytes);
   const parts: string[] = [];
-  const CHUNK = 0x8000;
+  const CHUNK = 0x6000;
   for (let i = 0; i < bytes.length; i += CHUNK) {
-    parts.push(String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK) as unknown as number[]));
+    parts.push(btoa(String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK) as unknown as number[])));
   }
-  return btoa(parts.join(''));
+  return parts.join('');
 }
 
 // ---------------------------------------------------------------------------

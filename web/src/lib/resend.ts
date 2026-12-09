@@ -1,4 +1,5 @@
-// Sending the site's own notices (delivery alerts, FileDrop alerts) through Resend.
+// Sending the site's own emails through Resend: job applications, delivery
+// alerts and FileDrop alerts (the contact form's email is sent in contact.ts).
 import { env } from 'cloudflare:workers';
 
 // Every email the site sends carries a `source` tag, which tells
@@ -44,7 +45,10 @@ export async function sendEmail(
       body: JSON.stringify(email),
       signal: AbortSignal.timeout(timeoutMs),
     });
-    if (res.ok) return true;
+    if (res.ok) {
+      await res.body?.cancel().catch(() => {});
+      return true;
+    }
     const name = await res
       .json()
       .then((body) => {
