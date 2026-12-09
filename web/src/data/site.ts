@@ -60,6 +60,7 @@ export const nav: NavItem[] = [
       { label: 'Land Acknowledgement', href: '/land-acknowledgement' },
       { label: 'Complaints', href: '/complaints' },
       { label: 'Referral Sources', href: '/referral-sources' },
+      { label: 'Careers', href: '/careers' },
     ],
   },
 ];

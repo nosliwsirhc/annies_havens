@@ -1,0 +1,250 @@
+---
+// The job application form on /careers: posts to /api/apply as
+// multipart/form-data with the résumé. The questions are the Safe Harbours
+// form's, word for word (lib/job-application.ts), and no answer turns anyone
+// away; name, email, phone and a résumé are required.
+import { FIELD_TOO_LONG, MESSAGE_MAX_LENGTH } from '../lib/form';
+import {
+  EXPERIENCE_SETTINGS, JOB_QUESTIONS, MAX_EXPERIENCE_YEARS, MAX_RESUME_BYTES, PREFERENCES, RESUME_ACCEPT, RESUME_REFUSED,
+} from '../lib/job-application';
+import { site } from '../data/site';
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA'; // test key fallback
+---
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+<div class="form-card" id="job-card">
+  <form class="contact" id="job-form" novalidate data-email={site.newHomesEmail} data-max-bytes={MAX_RESUME_BYTES} data-refused={RESUME_REFUSED}>
+    <h2>Apply to Annie's Havens</h2>
+    <p class="sub">Fields marked <span class="req" aria-hidden="true">*</span> are required. The questions help us get to know you; no answer rules anyone out.</p>
+    <div class="frow">
+      <div class="field"><label for="j-first">First name <span class="req" aria-hidden="true">*</span></label><input id="j-first" name="first" required aria-required="true" autocomplete="given-name" /><div class="errmsg" id="jerr-first" role="alert">Required</div></div>
+      <div class="field"><label for="j-last">Last name <span class="req" aria-hidden="true">*</span></label><input id="j-last" name="last" required aria-required="true" autocomplete="family-name" /><div class="errmsg" id="jerr-last" role="alert">Required</div></div>
+    </div>
+    <div class="frow">
+      <div class="field"><label for="j-email">Email <span class="req" aria-hidden="true">*</span></label><input id="j-email" name="email" type="email" required aria-required="true" autocomplete="email" /><div class="errmsg" id="jerr-email" role="alert">Enter a valid email</div></div>
+      <div class="field"><label for="j-phone">Phone <span class="req" aria-hidden="true">*</span></label><input id="j-phone" name="phone" type="tel" required aria-required="true" autocomplete="tel" /><div class="errmsg" id="jerr-phone" role="alert">Required</div></div>
+    </div>
+    <div class="field">
+      <label for="j-resume">Résumé <span class="req" aria-hidden="true">*</span></label>
+      <input id="j-resume" name="resume" type="file" accept={RESUME_ACCEPT} required aria-required="true" />
+      <p class="hint" id="j-resume-hint">PDF or Word (.docx), up to 10 MB.</p>
+      <div class="errmsg" id="jerr-resume" role="alert">{RESUME_REFUSED}</div>
+    </div>
+
+    <fieldset class="field choice">
+      <legend>{JOB_QUESTIONS.cywDiploma}</legend>
+      <div class="choice-opts">
+        <label><input type="radio" name="cywDiploma" value="yes" /> Yes</label>
+        <label><input type="radio" name="cywDiploma" value="no" /> No</label>
+      </div>
+    </fieldset>
+    <fieldset class="field choice">
+      <legend>{JOB_QUESTIONS.atRiskExperience}</legend>
+      <div class="choice-opts">
+        <label><input type="radio" name="atRiskExperience" value="yes" /> Yes</label>
+        <label><input type="radio" name="atRiskExperience" value="no" /> No</label>
+      </div>
+    </fieldset>
+    <div class="field">
+      <label for="j-years">{JOB_QUESTIONS.experienceYears}</label>
+      <input id="j-years" name="experienceYears" type="number" min="0" max={MAX_EXPERIENCE_YEARS} step="any" inputmode="decimal" />
+      <div class="errmsg" id="jerr-years" role="alert">Enter a number of years from 0 to {MAX_EXPERIENCE_YEARS}</div>
+    </div>
+    <fieldset class="field choice">
+      <legend>{JOB_QUESTIONS.settings}</legend>
+      <div class="choice-opts list">
+        {EXPERIENCE_SETTINGS.map(([value, label]) => (
+          <label><input type="checkbox" name="settings" value={value} /> {label}</label>
+        ))}
+      </div>
+    </fieldset>
+    <div class="field">
+      <label for="j-other">{JOB_QUESTIONS.settingsOther}</label>
+      <input id="j-other" name="settingsOther" />
+      <div class="errmsg" id="jerr-other" role="alert">{FIELD_TOO_LONG}</div>
+    </div>
+    <fieldset class="field choice">
+      <legend>{JOB_QUESTIONS.preference}</legend>
+      <div class="choice-opts">
+        {PREFERENCES.map(([value, label]) => (
+          <label><input type="radio" name="preference" value={value} /> {label}</label>
+        ))}
+      </div>
+    </fieldset>
+    <fieldset class="field choice">
+      <legend>Relocation</legend>
+      <div class="choice-opts list">
+        <label><input type="checkbox" name="canCommuteOrRelocate" value="yes" /> {JOB_QUESTIONS.canCommuteOrRelocate}</label>
+      </div>
+    </fieldset>
+    <fieldset class="field choice">
+      <legend>Consent</legend>
+      <div class="choice-opts list">
+        <label><input type="checkbox" name="consentToChecks" value="yes" /> {JOB_QUESTIONS.consentToChecks}</label>
+      </div>
+    </fieldset>
+    <div class="field">
+      <label for="j-msg">Anything else you'd like us to know? <span class="opt">(optional)</span></label>
+      <textarea id="j-msg" name="msg"></textarea>
+      <div class="errmsg" id="jerr-msg" role="alert">Please keep your note to {MESSAGE_MAX_LENGTH.toLocaleString('en-CA')} characters or fewer</div>
+    </div>
+
+    <div class="cf-turnstile" data-sitekey={siteKey} data-size="flexible"></div>
+    <button type="submit" id="job-submit" class="btn btn-coral" style="width:100%;justify-content:center;padding:15px;margin-top:16px">Submit Application</button>
+    <p class="form-error" id="job-error" role="alert"></p>
+  </form>
+  <div class="form-ok" id="job-ok" role="status" tabindex="-1">
+    <svg class="ok-check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="25"/><path d="M14 27l8 8 16-18"/></svg>
+    <h2>Application Sent</h2>
+    <p>Thanks for applying. We've received your application and résumé, and a member of our team will be in touch.</p>
+  </div>
+</div>
+
+<script>
+  import {
+    FIELD_MAX_LENGTH, FIELD_TOO_LONG, MESSAGE_MAX_LENGTH, formatPhoneWithCaret, isValidEmail, isValidPhone,
+  } from '../lib/form';
+  import { fieldErrors, formAlert, morph } from '../lib/form-ui';
+
+  // Field keys (the input is `j-${key}`, its error `jerr-${key}`), in the order
+  // errors are shown and focused.
+  const FIELDS = ['first', 'last', 'email', 'phone', 'resume', 'years', 'other', 'msg'];
+  // A slow phone connection can take a while to upload a 10 MB résumé.
+  const SEND_TIMEOUT_MS = 90000;
+
+  const form = document.getElementById('job-form') as HTMLFormElement | null;
+  if (form) {
+    const submitBtn = document.getElementById('job-submit') as HTMLButtonElement | null;
+    const phoneInput = document.getElementById('j-phone') as HTMLInputElement | null;
+    const fileInput = document.getElementById('j-resume') as HTMLInputElement | null;
+    const maxBytes = Number(form.dataset.maxBytes);
+    const refusedMsg = form.dataset.refused || '';
+    const { setErr, isShowing } = fieldErrors('j-', 'jerr-');
+    const alertEl = formAlert(document.getElementById('job-error'));
+    const val = (id: string) => ((document.getElementById('j-' + id) as HTMLInputElement | null)?.value ?? '').trim();
+
+    const errorsFor = () => {
+      const errs: Record<string, string> = {};
+      for (const n of ['first', 'last'] as const) {
+        if (!val(n)) errs[n] = 'Required';
+        else if (val(n).length > FIELD_MAX_LENGTH) errs[n] = FIELD_TOO_LONG;
+      }
+      const email = val('email');
+      if (!email) errs.email = 'Required';
+      else if (email.length > FIELD_MAX_LENGTH) errs.email = FIELD_TOO_LONG;
+      else if (!isValidEmail(email)) errs.email = 'Enter a valid email';
+      if (!val('phone')) errs.phone = 'Required';
+      else if (!isValidPhone(val('phone'))) errs.phone = 'Enter a 10-digit phone number';
+      const file = fileInput?.files?.[0];
+      if (!file) errs.resume = 'Please attach your résumé';
+      else if (!/\.(pdf|docx)$/i.test(file.name) || file.size < 1 || file.size > maxBytes) errs.resume = refusedMsg;
+      const years = val('years');
+      if (years && !/^(\d{1,3}(\.\d+)?|\.\d+)$/.test(years)) errs.years = 'Enter a number of years from 0 to 60';
+      else if (years && Number(years) > 60) errs.years = 'Enter a number of years from 0 to 60';
+      if (val('other').length > FIELD_MAX_LENGTH) errs.other = FIELD_TOO_LONG;
+      if (val('msg').length > MESSAGE_MAX_LENGTH) errs.msg = `Please keep your note to ${MESSAGE_MAX_LENGTH.toLocaleString('en-CA')} characters or fewer`;
+      return errs;
+    };
+
+    FIELDS.forEach((n) => {
+      const el = document.getElementById('j-' + n);
+      el?.addEventListener('blur', () => {
+        const err = errorsFor()[n] || '';
+        if (!err || !isShowing(n, err)) setErr(n, err);
+      });
+      el?.addEventListener(n === 'resume' ? 'change' : 'input', () => {
+        if (el === phoneInput && phoneInput) {
+          const pos = phoneInput.selectionStart ?? phoneInput.value.length;
+          const { value, caret } = formatPhoneWithCaret(phoneInput.value, pos);
+          phoneInput.value = value;
+          phoneInput.setSelectionRange(caret, caret);
+        }
+        // A chosen file is judged at once; other fields' errors clear while
+        // typing, except a length error, which shows as soon as it applies.
+        const err = errorsFor()[n] || '';
+        if (n === 'resume' || err === FIELD_TOO_LONG) {
+          if (!err || !isShowing(n, err)) setErr(n, err);
+        } else {
+          setErr(n, '');
+        }
+        alertEl.clear();
+      });
+    });
+
+    const card = document.getElementById('job-card');
+    const okEl = document.getElementById('job-ok');
+    const email = form.dataset.email;
+    let submitting = false;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (submitting) return;
+      const errs = errorsFor();
+      if (Object.keys(errs).length) {
+        alertEl.clear();
+        let shownNew = false;
+        FIELDS.forEach((n) => {
+          const err = errs[n] || '';
+          if (!err || !isShowing(n, err)) { if (err) shownNew = true; setErr(n, err); }
+        });
+        const before = document.activeElement;
+        document.getElementById('j-' + FIELDS.find((n) => errs[n]))?.focus();
+        // A press that shows nothing new and doesn't move focus would be silent
+        // for a screen reader, so say it in the form's own alert.
+        if (!shownNew && document.activeElement === before) alertEl.announce('Some fields still need attention. Each one says what’s missing.');
+        return;
+      }
+      const token = (form.querySelector('[name="cf-turnstile-response"]') as HTMLInputElement | null)?.value || '';
+      if (!token) {
+        const widgetLoaded = !!form.querySelector('.cf-turnstile iframe');
+        alertEl.announce(widgetLoaded
+          ? 'Please complete the verification below, then submit again.'
+          : `Verification could not load. Please refresh the page${email ? `, or email your résumé to ${email}` : ''}.`);
+        return;
+      }
+
+      submitting = true;
+      alertEl.clear();
+      const label = submitBtn?.textContent;
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending…'; }
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), SEND_TIMEOUT_MS);
+      let failure = '';
+      try {
+        const body = new FormData(form);
+        body.set('token', token);
+        const res = await fetch('/api/apply', { method: 'POST', body, signal: controller.signal });
+        // /api/apply answers 200 only once the email (with the résumé) has been
+        // accepted for delivery, so a 200 whose body was lost still counts as
+        // sent. A body that arrived but isn't JSON stays a failure.
+        let bodyLost = false;
+        const data = await res.json().catch((err) => { bodyLost = !(err instanceof SyntaxError); return {}; });
+        if (res.ok && (data.ok || bodyLost)) {
+          // GA4 conversion (only fires if the visitor accepted analytics).
+          window.gtag?.('event', 'job_application', { form_location: location.pathname });
+          morph(card, () => { form.style.display = 'none'; okEl?.classList.add('show'); });
+          okEl?.focus();
+        } else {
+          failure = data.error || `Something went wrong. Please try again${email ? `, or email your résumé to ${email}` : ''}.`;
+        }
+      } catch {
+        failure = controller.signal.aborted
+          ? `This is taking longer than expected, so your application may not have been sent. Please try again${email ? `, or email your résumé to ${email}` : ''}.`
+          : `We couldn’t reach the server. Please try again${email ? `, or email your résumé to ${email}` : ''}.`;
+      } finally {
+        window.clearTimeout(timer);
+        submitting = false;
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = label || 'Submit Application'; }
+      }
+      if (failure) {
+        const active = document.activeElement;
+        if (submitBtn && (!active || active === document.body)) submitBtn.focus();
+        alertEl.show(failure);
+        window.turnstile?.reset();
+      }
+    });
+
+    // Firefox can restore a button's disabled state on reload, so start enabled.
+    if (submitBtn) submitBtn.disabled = false;
+  }
+</script>

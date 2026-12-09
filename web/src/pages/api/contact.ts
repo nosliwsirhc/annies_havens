@@ -4,18 +4,14 @@ import type { APIRoute } from 'astro';
 // the `env` export from the `cloudflare:workers` virtual module (typed in
 // src/cloudflare-workers.d.ts).
 import { env } from 'cloudflare:workers';
-import { forwardToFileDrop } from '../../lib/filedrop';
+import { forwardToFileDrop, keepAliveFrom } from '../../lib/filedrop';
 import { DEFAULT_CONTACT_TO, DEFAULT_FROM, SOURCE, resendApiKey } from '../../lib/resend';
 import { FIELD_MAX_LENGTH, FOSTER_PARENT_ROLE, MESSAGE_MAX_LENGTH, MESSAGE_TOO_LONG, isValidEmail, isValidPhone } from '../../lib/form';
 import { readBody } from '../../lib/read-body';
+import { checkTurnstile } from '../../lib/turnstile';
 
 // On-demand: runs as a Cloudflare Worker route, not prerendered.
 export const prerender = false;
-
-const TURNSTILE_VERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
-// Cloudflare's documented always-pass test secret. Only used in local dev;
-// production must have TURNSTILE_SECRET_KEY set or the form refuses to send.
-const TEST_SECRET = '1x0000000000000000000000000000000AA';
 
 // A full form (fields at their limits, plus the Turnstile token) is well under
 // this; anything bigger isn't a real inquiry, so don't parse it.
@@ -37,13 +33,6 @@ const oneLine = (s: string) => s.replace(/[\r\n]+/g, ' ');
 
 // Which field to name when one is too long.
 const FIELD_LABELS = { first: 'first name', last: 'last name', email: 'email address', phone: 'phone number', role: 'role', region: 'city or region' } as const;
-
-// The Worker's ctx.waitUntil, which keeps work running after the reply. The
-// Cloudflare adapter puts the Worker's context on `locals.cfContext`.
-const keepAlive = (locals: unknown) => {
-  const ctx = (locals as { cfContext?: { waitUntil?: (work: Promise<unknown>) => void } }).cfContext;
-  return ctx?.waitUntil ? (work: Promise<unknown>) => ctx.waitUntil!(work) : undefined;
-};
 
 export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
   const tooBig = () =>
@@ -78,21 +67,12 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
   const token = field(data, 'token');
 
   // 1) Verify the Turnstile token (bot protection).
-  const secret = env.TURNSTILE_SECRET_KEY ?? (import.meta.env.DEV ? TEST_SECRET : undefined);
-  if (!secret) {
+  const check = await checkTurnstile(token, clientAddress);
+  if (check === 'not-configured') {
     console.error('[contact] TURNSTILE_SECRET_KEY is not set on the Worker.');
     return json({ ok: false, error: 'The contact form is not configured. Please call us.' }, 500);
   }
-  let verified = false;
-  try {
-    const body = new URLSearchParams({ secret, response: token });
-    if (clientAddress) body.set('remoteip', clientAddress);
-    const r = await fetch(TURNSTILE_VERIFY, { method: 'POST', body });
-    verified = ((await r.json()) as { success?: boolean }).success === true;
-  } catch {
-    verified = false;
-  }
-  if (!verified) {
+  if (check !== 'passed') {
     return json({ ok: false, error: 'Verification failed. Please try the check again.' }, 400);
   }
 
@@ -146,7 +126,7 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
   // never changes the answer. It starts now rather than after the email, so
   // it still runs if Resend hangs and the visitor gives up waiting.
   forwardToFileDrop(
-    keepAlive(locals),
+    keepAliveFrom(locals),
     { first, last, email, phone, role, region, message },
     text,
     sending.then((reply) => reply.ok).catch(() => false),

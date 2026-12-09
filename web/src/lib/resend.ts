@@ -3,12 +3,18 @@ import { env } from 'cloudflare:workers';
 
 // Every email the site sends carries a `source` tag, which tells
 // api/resend-events.ts what a failed email was about, and who hears of it:
-// - an inquiry (contact.ts): ALERT_TO gets an alert, with the inquiry in it;
+// - an inquiry (contact.ts) or a job application (apply.ts): ALERT_TO gets an
+//   alert, with it in it;
 // - an alert: CONTACT_TO gets a notice that alerts are failing;
 // - that notice: nobody can be emailed, so only the Worker log says so.
 // No kind of email is alerted on by its own kind, so a broken address can't
 // start a loop.
-export const SOURCE = { inquiry: 'contact-form', alert: 'delivery-alert', notice: 'delivery-alert-notice' } as const;
+export const SOURCE = {
+  inquiry: 'contact-form',
+  application: 'job-application',
+  alert: 'delivery-alert',
+  notice: 'delivery-alert-notice',
+} as const;
 
 export const DEFAULT_CONTACT_TO = 'recruitment@annieshavens.ca';
 export const DEFAULT_FROM = "Annie's Havens <noreply@annieshavens.ca>";

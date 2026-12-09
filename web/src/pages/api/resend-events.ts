@@ -177,7 +177,7 @@ export const POST: APIRoute = async ({ request }) => {
   // The email the event is about: the lost inquiry, or for a failed alert, the
   // alert (which holds the inquiry). Only this site's own emails are read back
   // and forwarded; the webhook covers the whole Resend account.
-  const ours = source === SOURCE.inquiry || isAlert;
+  const ours = source === SOURCE.inquiry || source === SOURCE.application || isAlert;
   const message = apiKey && emailId && ours ? await readEmailText(apiKey, emailId) : null;
   let outgoing: { to: string[]; subject: string; text: string; source: string; idempotencyKey: string };
   if (isAlert) {
@@ -204,11 +204,12 @@ export const POST: APIRoute = async ({ request }) => {
     // Every email the site sends is tagged, so an untagged one came from
     // elsewhere (the Resend dashboard, or before tags were added).
     const inquiry = source === SOURCE.inquiry;
+    const application = source === SOURCE.application;
     outgoing = {
       to: alertTo,
-      subject: `${inquiry ? 'Website inquiry' : 'Email'} ${alert.title}: ${subject || type}`,
+      subject: `${inquiry ? 'Website inquiry' : application ? 'Job application' : 'Email'} ${alert.title}: ${subject || type}`,
       text:
-        `${inquiry ? "An inquiry from the website's contact form" : "An email from the agency's Resend account"} ${alert.happened}.\n\n` +
+        `${inquiry ? "An inquiry from the website's contact form" : application ? "A job application from the website's Careers page (its résumé was attached; Resend's log has it)" : "An email from the agency's Resend account"} ${alert.happened}.\n\n` +
         facts +
         `\nWhat to do: ${alert.todo}\n\n` +
         (message !== null

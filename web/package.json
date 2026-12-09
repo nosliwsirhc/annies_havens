@@ -10,7 +10,7 @@
     "check": "astro check",
     "preview": "astro preview",
     "astro": "astro",
-    "cf-types": "wrangler types --include-runtime=false"
+    "cf-types": "wrangler types --include-runtime=false --env-file=/dev/null"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.8",

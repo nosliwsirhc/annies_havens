@@ -1,8 +1,8 @@
-// Read a request body as text, giving up (null) once it passes `max` bytes.
+// Read a request body, giving up (null) once it passes `max` bytes.
 // Content-Length can be missing (a chunked upload), so count what arrives
 // rather than trusting the header. Throws if the upload breaks off.
-export async function readBody(request: Request, max: number): Promise<string | null> {
-  if (!request.body) return '';
+export async function readBodyBytes(request: Request, max: number): Promise<Uint8Array<ArrayBuffer> | null> {
+  if (!request.body) return new Uint8Array();
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
@@ -22,5 +22,11 @@ export async function readBody(request: Request, max: number): Promise<string | 
     bytes.set(chunk, offset);
     offset += chunk.byteLength;
   }
-  return new TextDecoder().decode(bytes);
+  return bytes;
+}
+
+// The same, as text.
+export async function readBody(request: Request, max: number): Promise<string | null> {
+  const bytes = await readBodyBytes(request, max);
+  return bytes === null ? null : new TextDecoder().decode(bytes);
 }
