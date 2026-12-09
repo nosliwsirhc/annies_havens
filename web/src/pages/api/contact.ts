@@ -6,7 +6,8 @@ import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { forwardToFileDrop, keepAliveFrom } from '../../lib/filedrop';
 import { DEFAULT_CONTACT_TO, DEFAULT_FROM, SOURCE, resendApiKey } from '../../lib/resend';
-import { FIELD_MAX_LENGTH, FOSTER_PARENT_ROLE, MESSAGE_MAX_LENGTH, MESSAGE_TOO_LONG, isValidEmail, isValidPhone } from '../../lib/form';
+import { FIELD_MAX_LENGTH, FOSTER_PARENT_ROLE, MESSAGE_MAX_LENGTH, MESSAGE_TOO_LONG, isValidEmail, isValidPhone, oneLine } from '../../lib/form';
+import { json } from '../../lib/json-response';
 import { readBody } from '../../lib/read-body';
 import { checkTurnstile } from '../../lib/turnstile';
 
@@ -17,8 +18,6 @@ export const prerender = false;
 // this; anything bigger isn't a real inquiry, so don't parse it.
 const MAX_BODY_BYTES = 64 * 1024;
 
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
 // Read a field as a trimmed string. Only strings and numbers count; anything
 // else (null, an object, an array) is treated as empty, so validation answers
@@ -28,8 +27,6 @@ const field = (data: Record<string, unknown>, key: string) => {
   const raw = data[key];
   return (typeof raw === 'string' ? raw : typeof raw === 'number' ? String(raw) : '').trim();
 };
-// Names end up in the email subject, which must stay on one line.
-const oneLine = (s: string) => s.replace(/[\r\n]+/g, ' ');
 
 // Which field to name when one is too long.
 const FIELD_LABELS = { first: 'first name', last: 'last name', email: 'email address', phone: 'phone number', role: 'role', region: 'city or region' } as const;

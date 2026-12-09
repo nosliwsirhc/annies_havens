@@ -10,7 +10,7 @@
 // the résumé described in `resume` (PDF or .docx, 1 byte to 10 MB, its
 // SHA-256), which the website then uploads to the address FileDrop answers
 // with (lib/filedrop.ts).
-import { FIELD_MAX_LENGTH } from './form';
+import { FIELD_MAX_LENGTH, withoutNulls } from './form';
 
 /** Where Annie's Havens works from, as the commute question names it. */
 export const JOB_LOCATION = 'Hamilton, ON';
@@ -73,8 +73,7 @@ export interface Applicant {
 
 const yesNo = (value: string): boolean | null => (value === 'yes' ? true : value === 'no' ? false : null);
 const answerText = (a: boolean | null): string => (a === true ? 'Yes' : a === false ? 'No' : 'Not answered');
-// FileDrop refuses text holding a null character, which nobody types.
-const fileDropText = (value: string): string => value.split(String.fromCharCode(0)).join('').trim();
+const fileDropText = (value: string): string => withoutNulls(value).trim();
 
 /** Years as typed, or null when blank or not a number from 0 to 60 (rounded to one decimal place). */
 export function experienceYears(value: string): number | null {
@@ -172,12 +171,21 @@ export async function sha256Hex(bytes: Uint8Array<ArrayBuffer>): Promise<string>
   return Array.from(digest, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** The bytes as base64, for an email attachment. */
+/**
+ * The bytes as base64, for an email attachment. The runtime's own
+ * Uint8Array.prototype.toBase64 where it has one (a few milliseconds for
+ * 10 MB); otherwise chunks through String.fromCharCode.apply, which is several
+ * times quicker than spreading the bytes (processor time is limited per request).
+ */
 export function toBase64(bytes: Uint8Array): string {
-  let binary = '';
+  const native = (bytes as Uint8Array & { toBase64?: () => string }).toBase64;
+  if (typeof native === 'function') return native.call(bytes);
+  const parts: string[] = [];
   const CHUNK = 0x8000;
-  for (let i = 0; i < bytes.length; i += CHUNK) binary += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
-  return btoa(binary);
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    parts.push(String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK) as unknown as number[]));
+  }
+  return btoa(parts.join(''));
 }
 
 // ---------------------------------------------------------------------------

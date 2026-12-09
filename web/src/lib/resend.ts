@@ -28,19 +28,21 @@ export const alertRecipients = () => (env.ALERT_TO ?? '').split(',').map((s) => 
 // Send through Resend; true once it is accepted. Resend refuses a reused
 // idempotency key with a different body (409 invalid_idempotent_request): an
 // email with that key already went out, so that counts as sent too. `log` is
-// the prefix for the Worker log, such as "[resend-events]".
+// the prefix for the Worker log, such as "[resend-events]"; `timeoutMs` is
+// longer for an email carrying a résumé.
 export async function sendEmail(
   apiKey: string,
   idempotencyKey: string,
   email: Record<string, unknown>,
   log: string,
+  timeoutMs = 10_000,
 ): Promise<boolean> {
   try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json', 'idempotency-key': idempotencyKey },
       body: JSON.stringify(email),
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     if (res.ok) return true;
     const name = await res

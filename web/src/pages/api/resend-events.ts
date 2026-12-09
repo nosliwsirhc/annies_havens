@@ -1,5 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
+import { oneLine } from '../../lib/form';
+import { json } from '../../lib/json-response';
 import { readBody } from '../../lib/read-body';
 import { DEFAULT_CONTACT_TO, DEFAULT_FROM, SOURCE, alertRecipients, resendApiKey, sendEmail } from '../../lib/resend';
 import { importWebhookKey, isSignedWebhook } from '../../lib/webhook-signature';
@@ -19,7 +21,6 @@ const SUPPRESSIONS = 'https://resend.com/emails/suppressions';
 
 type Details = Record<string, unknown>;
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
-const oneLine = (s: string) => s.replace(/[\r\n]+/g, ' ');
 // "Name <a@example.com>" or "a@example.com", compared as "a@example.com".
 const bareAddress = (s: string) => (s.match(/<([^>]+)>/)?.[1] ?? s).trim().toLowerCase();
 
@@ -58,8 +59,6 @@ const ALERTS: Record<string, { title: string; happened: string; what: string; to
   },
 };
 
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
 // Resend's log is the only other copy of a lost email (besides FileDrop, once
 // FILEDROP_ENQUIRY_KEY is set).

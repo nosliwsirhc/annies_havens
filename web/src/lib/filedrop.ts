@@ -18,7 +18,7 @@
 // The application part is ported from the Safe Harbours site's sender (itself
 // adapted from this one), which follows the same rules.
 import { env } from 'cloudflare:workers';
-import { FOSTER_PARENT_ROLE } from './form';
+import { FOSTER_PARENT_ROLE, withoutNulls } from './form';
 import { applicationBody, type Applicant, type ResumeDeclaration } from './job-application';
 import { DEFAULT_FROM, SOURCE, alertRecipients, resendApiKey, sendEmail } from './resend';
 import { importWebhookKey, signWebhook } from './webhook-signature';
@@ -224,7 +224,7 @@ const INQUIRY_BY_HAND = 'Enter the inquiry in FileDrop by hand.';
 function enquiryBody(inquiry: Inquiry): string {
   const data: Record<string, string> = {};
   for (const key of ['first', 'last', 'email', 'phone', 'role', 'region', 'message'] as const) {
-    const value = inquiry[key].replaceAll('\0', '');
+    const value = withoutNulls(inquiry[key]);
     if (value) data[key] = value;
   }
   const type = inquiry.role === FOSTER_PARENT_ROLE ? 'enquiry.foster_parent' : 'enquiry.contact';

@@ -8,7 +8,7 @@ The website for **Annie's Havens**, a foster-care agency in Ontario that support
 
 The whole site lives in [`web/`](./web).
 
-- **[Astro 7](https://astro.build/)** with static output, deployed to **Cloudflare Workers** through `@astrojs/cloudflare` 14. Pages are served from the Worker's static assets. Two API routes run in the Worker itself:
+- **[Astro 7](https://astro.build/)** with static output, deployed to **Cloudflare Workers** through `@astrojs/cloudflare` 14. Pages are served from the Worker's static assets. Three API routes run in the Worker itself:
   - `web/src/pages/api/contact.ts`, the contact form. It checks **Cloudflare Turnstile**, validates the fields, and sends the inquiry through **Resend** to `recruitment@annieshavens.ca`.
     Alongside the email, whether or not it is sent, the route also sends the inquiry to **FileDrop**, the agency's records system, in the background (`web/src/lib/filedrop.ts`), once `FILEDROP_ENQUIRY_KEY` is set. The request is signed with Standard Webhooks headers and retried for up to about 17 seconds. If FileDrop never takes it, `ALERT_TO` gets an email with the inquiry. The visitor's answer depends only on the email.
   - `web/src/pages/api/apply.ts`, the job application form on `/careers` (the same questions as the Safe Harbours site). It checks Turnstile and the résumé (PDF or Word, up to 10 MB) and emails the application, with the résumé attached, to `recruitment@annieshavens.ca`. Once FileDrop takes job applications (`FILEDROP_JOB_APPLICATIONS=on`), it also sends the application to FileDrop and uploads the résumé there, in the background.

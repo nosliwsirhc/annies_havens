@@ -14,8 +14,9 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { site } from '../../data/site';
-import { forwardApplicationToFileDrop, keepAliveFrom } from '../../lib/filedrop';
-import { FIELD_MAX_LENGTH, MESSAGE_MAX_LENGTH, isValidEmail, isValidPhone } from '../../lib/form';
+import { fileDropTakesApplications, forwardApplicationToFileDrop, keepAliveFrom } from '../../lib/filedrop';
+import { FIELD_MAX_LENGTH, MESSAGE_MAX_LENGTH, isValidEmail, isValidPhone, oneLine } from '../../lib/form';
+import { json } from '../../lib/json-response';
 import { MAX_RESUME_BYTES, RESUME_REFUSED, applicationRows, checkResume, readApplication, sha256Hex, toBase64, type Applicant } from '../../lib/job-application';
 import { readBodyBytes } from '../../lib/read-body';
 import { DEFAULT_CONTACT_TO, DEFAULT_FROM, SOURCE, resendApiKey, sendEmail } from '../../lib/resend';
@@ -29,12 +30,8 @@ const MAX_REQUEST_BYTES = MAX_RESUME_BYTES + 64 * 1024;
 
 const LOG = '[apply]';
 
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 const fail = (error: string, status: number) => json({ ok: false, error }, status);
 const orEmail = `email your résumé to ${site.newHomesEmail}`;
-// Names go into the email's subject, which must stay on one line.
-const oneLine = (s: string) => s.replace(/[\r\n\t]+/g, ' ');
 
 export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
   const type = request.headers.get('content-type') ?? '';
@@ -125,12 +122,16 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
           tags: [{ name: 'source', value: SOURCE.application }],
         },
         LOG,
+        // About 14 MB with a large résumé; the browser waits up to 90 seconds.
+        25_000,
       )
     : Promise.resolve(false);
 
   // 4) FileDrop, whether or not the email went (in the background; off until it takes applications).
-  const declaration = { ...resume, contentLength: bytes.length, sha256: await sha256Hex(bytes) };
-  forwardApplicationToFileDrop(keepAliveFrom(locals), applicant, { declaration, bytes }, text, emailSent);
+  if (fileDropTakesApplications()) {
+    const declaration = { ...resume, contentLength: bytes.length, sha256: await sha256Hex(bytes) };
+    forwardApplicationToFileDrop(keepAliveFrom(locals), applicant, { declaration, bytes }, text, emailSent);
+  }
 
   if (!apiKey) {
     if (import.meta.env.DEV) {

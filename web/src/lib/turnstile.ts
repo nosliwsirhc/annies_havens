@@ -11,7 +11,8 @@ const TEST_SECRET = '1x0000000000000000000000000000000AA';
 export type TurnstileResult = 'passed' | 'failed' | 'not-configured';
 
 export async function checkTurnstile(token: string, ip: string | undefined): Promise<TurnstileResult> {
-  const secret = env.TURNSTILE_SECRET_KEY ?? (import.meta.env.DEV ? TEST_SECRET : undefined);
+  // An empty value (a .dev.vars copied from the example) counts as not set.
+  const secret = env.TURNSTILE_SECRET_KEY?.trim() || (import.meta.env.DEV ? TEST_SECRET : undefined);
   if (!secret) return 'not-configured';
   try {
     const body = new URLSearchParams({ secret, response: token });

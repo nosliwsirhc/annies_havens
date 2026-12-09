@@ -21,6 +21,12 @@ export const MESSAGE_TOO_LONG = `Please keep your message to ${MESSAGE_MAX_LENGT
 /** Error text for a name or email over the limit. */
 export const FIELD_TOO_LONG = `Please keep this to ${FIELD_MAX_LENGTH} characters or fewer`;
 
+/** Text kept to one line: for names and subjects that go into an email's subject line. */
+export const oneLine = (s: string): string => s.replace(/[\r\n\t]+/g, ' ');
+
+/** Text without null characters, which FileDrop refuses and nobody types. */
+export const withoutNulls = (s: string): string => s.replaceAll('\0', '');
+
 /** NANP local phone pattern once formatted: XXX-XXX-XXXX */
 export const PHONE_LOCAL_PATTERN = /^\d{3}-\d{3}-\d{4}$/;
 

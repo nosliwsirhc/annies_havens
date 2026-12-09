@@ -7,6 +7,15 @@
  * `${errorPrefix}${name}` inside the same `.field`.
  */
 export function fieldErrors(inputPrefix: string, errorPrefix: string) {
+  // Add or remove one id in the input's aria-describedby, keeping any others
+  // (such as a hint that is always linked).
+  const describedBy = (input: HTMLElement | null, id: string, on: boolean) => {
+    if (!input) return;
+    const ids = (input.getAttribute('aria-describedby') ?? '').split(/\s+/).filter((x) => x && x !== id);
+    if (on) ids.push(id);
+    if (ids.length) input.setAttribute('aria-describedby', ids.join(' '));
+    else input.removeAttribute('aria-describedby');
+  };
   const setErr = (n: string, msg: string) => {
     const input = document.getElementById(inputPrefix + n);
     const field = input?.closest('.field');
@@ -17,12 +26,12 @@ export function fieldErrors(inputPrefix: string, errorPrefix: string) {
       // Point the field at its error only while it shows one: text that
       // aria-describedby names is read even when hidden, so a permanent link
       // made screen readers announce "Required" with no error (#21).
-      input?.setAttribute('aria-describedby', errorPrefix + n);
+      describedBy(input, errorPrefix + n, true);
       if (errEl) errEl.textContent = msg;
     } else {
       field?.classList.remove('err');
       input?.removeAttribute('aria-invalid');
-      input?.removeAttribute('aria-describedby');
+      describedBy(input, errorPrefix + n, false);
     }
   };
   // True when field `n` already shows exactly `msg`. Rewriting an error's text

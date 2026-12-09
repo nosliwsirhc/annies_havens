@@ -26,7 +26,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x0000000000000000
     </div>
     <div class="field">
       <label for="j-resume">Résumé <span class="req" aria-hidden="true">*</span></label>
-      <input id="j-resume" name="resume" type="file" accept={RESUME_ACCEPT} required aria-required="true" />
+      <input id="j-resume" name="resume" type="file" accept={RESUME_ACCEPT} required aria-required="true" aria-describedby="j-resume-hint" />
       <p class="hint" id="j-resume-hint">PDF or Word (.docx), up to 10 MB.</p>
       <div class="errmsg" id="jerr-resume" role="alert">{RESUME_REFUSED}</div>
     </div>
@@ -105,6 +105,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x0000000000000000
     FIELD_MAX_LENGTH, FIELD_TOO_LONG, MESSAGE_MAX_LENGTH, formatPhoneWithCaret, isValidEmail, isValidPhone,
   } from '../lib/form';
   import { fieldErrors, formAlert, morph } from '../lib/form-ui';
+  import { MAX_EXPERIENCE_YEARS, experienceYears } from '../lib/job-application';
 
   // Field keys (the input is `j-${key}`, its error `jerr-${key}`), in the order
   // errors are shown and focused.
@@ -139,8 +140,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x0000000000000000
       if (!file) errs.resume = 'Please attach your résumé';
       else if (!/\.(pdf|docx)$/i.test(file.name) || file.size < 1 || file.size > maxBytes) errs.resume = refusedMsg;
       const years = val('years');
-      if (years && !/^(\d{1,3}(\.\d+)?|\.\d+)$/.test(years)) errs.years = 'Enter a number of years from 0 to 60';
-      else if (years && Number(years) > 60) errs.years = 'Enter a number of years from 0 to 60';
+      if (years && experienceYears(years) === null) errs.years = `Enter a number of years from 0 to ${MAX_EXPERIENCE_YEARS}`;
       if (val('other').length > FIELD_MAX_LENGTH) errs.other = FIELD_TOO_LONG;
       if (val('msg').length > MESSAGE_MAX_LENGTH) errs.msg = `Please keep your note to ${MESSAGE_MAX_LENGTH.toLocaleString('en-CA')} characters or fewer`;
       return errs;
