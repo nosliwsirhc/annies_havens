@@ -19,8 +19,8 @@ declare namespace Cloudflare {
     // Delivery alerts (src/pages/api/resend-events.ts).
     RESEND_WEBHOOK_SECRET?: string;
     ALERT_TO?: string;
-    // Inquiries sent to FileDrop (src/lib/filedrop.ts). Off while the key is unset.
-    FILEDROP_ENQUIRY_KEY?: string;
+    // Inquiries sent to FileDrop (src/lib/filedrop.ts). Off while the code is unset.
+    FILEDROP_CONNECTION_CODE?: string;
     FILEDROP_URL?: string;
     // Job applications to FileDrop: "on" once FileDrop takes them (they come
     // after its inquiries). The Careers form emails the recruitment mailbox either way.

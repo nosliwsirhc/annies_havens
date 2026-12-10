@@ -4,16 +4,18 @@
 // net: this runs alongside it, whether or not that email is sent, in the
 // background, and never changes the visitor's answer.
 //
-// Off until FILEDROP_ENQUIRY_KEY is set on the Worker; then FILEDROP_URL is
+// Off until FILEDROP_CONNECTION_CODE is set on the Worker; then FILEDROP_URL is
 // needed too, and job applications also need FILEDROP_JOB_APPLICATIONS=on.
 // FileDrop's rules (its plan for website enquiries, section 7, and for job
-// applicants, section 11): a POST to /api/website/enquiries signed with
-// Standard Webhooks headers, the same webhook-id on every retry (FileDrop files
-// each id once), a fresh timestamp and signature on every attempt. 5xx answers
-// and network failures are retried; anything else is not. A job application's
-// résumé is then uploaded straight to the one-time address FileDrop answers
-// with. If FileDrop never takes something, ALERT_TO gets an email with it, so
-// it can be entered by hand.
+// applicants, section 11): a POST to /api/website/enquiries with
+// `Authorization: Bearer <connection code>` (the code an administrator makes in
+// FileDrop's Settings > Website Connections) and a webhook-id that is the same
+// on every retry (FileDrop files each id once). 5xx answers and network
+// failures are retried; anything else is not, and a 401 means the code is
+// wrong or was revoked. A job application's résumé is then uploaded straight
+// to the one-time address FileDrop answers with (which never gets the code).
+// If FileDrop never takes something, ALERT_TO gets an email with it, so it can
+// be entered by hand.
 //
 // The application part is ported from the Safe Harbours site's sender (itself
 // adapted from this one), which follows the same rules.
@@ -21,7 +23,6 @@ import { env } from 'cloudflare:workers';
 import { FOSTER_PARENT_ROLE, withoutNulls } from './form';
 import { applicationBody, type Applicant, type ResumeDeclaration } from './job-application';
 import { DEFAULT_FROM, SOURCE, alertRecipients, resendApiKey, sendEmail } from './resend';
-import { importWebhookKey, signWebhook } from './webhook-signature';
 
 const PATH = '/api/website/enquiries';
 // FileDrop's edge refuses a request without a User-Agent.
@@ -59,10 +60,10 @@ export function keepAliveFrom(locals: unknown): KeepAlive | undefined {
   return waitUntil ? (work) => { waitUntil(work); } : undefined;
 }
 
-const setting = (name: 'FILEDROP_ENQUIRY_KEY' | 'FILEDROP_URL' | 'FILEDROP_JOB_APPLICATIONS') => (env[name] ?? '').trim();
+const setting = (name: 'FILEDROP_CONNECTION_CODE' | 'FILEDROP_URL' | 'FILEDROP_JOB_APPLICATIONS') => (env[name] ?? '').trim();
 
 /**
- * True when FileDrop takes job applications: its key is set, and
+ * True when FileDrop takes job applications: its connection code is set, and
  * FILEDROP_JOB_APPLICATIONS is "on". (A missing FILEDROP_URL is then reported
  * by the alert, as for inquiries, rather than skipped quietly.) FileDrop's job applicants come after its
  * enquiries; until that part of FileDrop is live it refuses every application,
@@ -70,7 +71,7 @@ const setting = (name: 'FILEDROP_ENQUIRY_KEY' | 'FILEDROP_URL' | 'FILEDROP_JOB_A
  * works either way: it always emails the recruitment mailbox.
  */
 export function fileDropTakesApplications(): boolean {
-  return setting('FILEDROP_ENQUIRY_KEY') !== '' && setting('FILEDROP_JOB_APPLICATIONS').toLowerCase() === 'on';
+  return setting('FILEDROP_CONNECTION_CODE') !== '' && setting('FILEDROP_JOB_APPLICATIONS').toLowerCase() === 'on';
 }
 
 /** Why something didn't reach FileDrop: for the log and the alert, never holding anything the visitor typed. */
@@ -135,22 +136,25 @@ function fileDropUrl(): string | Failure {
   return url.href;
 }
 
-async function signingKey(): Promise<CryptoKey | Failure> {
-  try {
-    return await importWebhookKey(setting('FILEDROP_ENQUIRY_KEY'), 'sign');
-  } catch {
+/** The Authorization header's value, or why the code can't be used. */
+function authorization(): string | Failure {
+  const code = setting('FILEDROP_CONNECTION_CODE');
+  // FileDrop's codes are "web_" and 43 more characters. Checking the shape also
+  // keeps a pasted space or line break out of the header.
+  if (!/^web_[\x21-\x7e]{43}$/.test(code)) {
     return {
-      reason: 'FILEDROP_ENQUIRY_KEY on the website is not a valid whsec_ signing key.',
-      todo: 'Set FILEDROP_ENQUIRY_KEY on the annies-havens-web Worker to the key FileDrop gave for this website.',
+      reason: 'FILEDROP_CONNECTION_CODE on the website is not a FileDrop connection code (web_ and 43 more characters).',
+      todo: "Make a new code in FileDrop (Settings > Website Connections, Connect a Website, Annie's Havens) and set it as FILEDROP_CONNECTION_CODE on the annies-havens-web Worker.",
     };
   }
+  return `Bearer ${code}`;
 }
 
 /** A 4xx or 3xx answer: the same request would get the same answer. */
 function refused(status: number, code: string, field: string, hand: string): Failure {
   const reason = `FileDrop refused it: HTTP ${status}${code ? ` (${code}${field ? `, ${field}` : ''})` : ''}.`;
   if (status === 401) {
-    return { reason, todo: `FileDrop did not accept the website's signature: FILEDROP_ENQUIRY_KEY on the annies-havens-web Worker does not match the key FileDrop has for this website, or the Worker's clock is off. ${hand}` };
+    return { reason, todo: `FileDrop did not accept the website's connection code: FILEDROP_CONNECTION_CODE on the annies-havens-web Worker is wrong, or the connection was removed in FileDrop (Settings > Website Connections). Make a new code there and set it on the Worker. ${hand}` };
   }
   if (status === 403 || status === 429) {
     return { reason, todo: `FileDrop's firewall turned it away (${status === 429 ? 'too many requests' : 'blocked'}). ${hand}` };
@@ -176,24 +180,22 @@ function filed(answer: Answer, hand: string): Failure | null {
 
 /**
  * Post the body with this id, retrying FileDrop's 5xx answers and network
- * failures, each attempt signed afresh, until `deadline`. Every attempt ends by
+ * failures until `deadline`. Every attempt ends by
  * the deadline. Returns FileDrop's first other answer, or why it never gave one.
  */
-async function deliver(url: string, key: CryptoKey, id: string, body: string, deadline: number, log: string, hand: string): Promise<Answer | Failure> {
+async function deliver(url: string, auth: string, id: string, body: string, deadline: number, log: string, hand: string): Promise<Answer | Failure> {
   if (deadline - Date.now() < 1_000) return { reason: 'There was no time left to reach FileDrop.', todo: hand };
   let last: Failure = { reason: 'FileDrop could not be reached.', todo: '' };
   for (let attempt = 0; ; attempt++) {
     const left = deadline - Date.now();
     try {
-      const timestamp = Math.floor(Date.now() / 1000);
       const res = await fetch(url, {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
           'user-agent': USER_AGENT,
+          authorization: auth,
           'webhook-id': id,
-          'webhook-timestamp': String(timestamp),
-          'webhook-signature': await signWebhook(key, id, timestamp, body),
         },
         body,
         // A redirect would turn the POST into a GET; FileDrop doesn't redirect.
@@ -243,13 +245,13 @@ function enquiryBody(inquiry: Inquiry): string {
 async function sendInquiry(inquiry: Inquiry, log: string): Promise<Failure | null> {
   const url = fileDropUrl();
   if (typeof url !== 'string') return url;
-  const key = await signingKey();
-  if ('reason' in key) return key;
+  const auth = authorization();
+  if (typeof auth !== 'string') return auth;
   const body = enquiryBody(inquiry);
   if (new TextEncoder().encode(body).length > MAX_BODY_BYTES) {
     return { reason: 'The inquiry is larger than FileDrop accepts (32 KB).', todo: INQUIRY_BY_HAND };
   }
-  const answer = await deliver(url, key, crypto.randomUUID(), body, Date.now() + ENQUIRY_BUDGET_MS, log, INQUIRY_BY_HAND);
+  const answer = await deliver(url, auth, crypto.randomUUID(), body, Date.now() + ENQUIRY_BUDGET_MS, log, INQUIRY_BY_HAND);
   return isFailure(answer) ? answer : filed(answer, INQUIRY_BY_HAND);
 }
 
@@ -342,8 +344,8 @@ async function uploadResume(upload: Upload, bytes: Uint8Array<ArrayBuffer>, dead
 async function sendApplication(applicant: Applicant, resume: ResumeFile | null, log: string): Promise<Failure | null> {
   const url = fileDropUrl();
   if (typeof url !== 'string') return url;
-  const key = await signingKey();
-  if ('reason' in key) return key;
+  const auth = authorization();
+  if (typeof auth !== 'string') return auth;
 
   const started = Date.now();
   const deadline = started + APPLICATION_BUDGET_MS;
@@ -355,7 +357,7 @@ async function sendApplication(applicant: Applicant, resume: ResumeFile | null, 
     return { reason: 'The application is larger than FileDrop accepts (32 KB).', todo: APPLICATION_BY_HAND };
   }
 
-  let answer = await deliver(url, key, id, body, Math.min(deadline, started + APPLICATION_POST_BUDGET_MS), log, APPLICATION_BY_HAND);
+  let answer = await deliver(url, auth, id, body, Math.min(deadline, started + APPLICATION_POST_BUDGET_MS), log, APPLICATION_BY_HAND);
   if (isFailure(answer)) return answer;
   // FileDrop refused the résumé, and so filed nothing: send the application
   // without it. The recruitment email has the file.
@@ -363,7 +365,7 @@ async function sendApplication(applicant: Applicant, resume: ResumeFile | null, 
     console.error(`${log} FileDrop would not take the résumé (${answer.code}, ${answer.field}); sending the application without it.`);
     resume = null;
     body = applicationBody(applicant, null);
-    answer = await deliver(url, key, id, body, deadline, log, APPLICATION_BY_HAND);
+    answer = await deliver(url, auth, id, body, deadline, log, APPLICATION_BY_HAND);
     if (isFailure(answer)) return answer;
   }
   const notFiled = filed(answer, APPLICATION_BY_HAND);
@@ -384,7 +386,7 @@ async function sendApplication(applicant: Applicant, resume: ResumeFile | null, 
     if (put.result === 'failed' || round === 1) return { reason: put.reason, todo: RESUME_BY_HAND };
     // A fresh address is worth asking for only with time left to upload to it.
     if (deadline - Date.now() < 4_000) return { reason: `${put.reason} There was no time left to ask FileDrop for a fresh address.`, todo: RESUME_BY_HAND };
-    const again = await deliver(url, key, id, body, deadline - 2_000, log, RESUME_BY_HAND);
+    const again = await deliver(url, auth, id, body, deadline - 2_000, log, RESUME_BY_HAND);
     if (isFailure(again)) return { reason: `${put.reason} Then: ${again.reason}`, todo: RESUME_BY_HAND };
     const notAgain = filed(again, RESUME_BY_HAND);
     if (notAgain) return { reason: `${put.reason} Then: ${notAgain.reason}`, todo: RESUME_BY_HAND };
@@ -478,12 +480,12 @@ function start(keepAlive: KeepAlive | undefined, kind: Kind, send: () => Promise
 
 /**
  * Send the inquiry to FileDrop in the background, if it is set up (does nothing
- * until FILEDROP_ENQUIRY_KEY is set). `inquiryText` is the inquiry as the
+ * until FILEDROP_CONNECTION_CODE is set). `inquiryText` is the inquiry as the
  * recruitment email shows it, and `emailSent` whether that email went out, both
  * for the alert. Never throws.
  */
 export function forwardToFileDrop(keepAlive: KeepAlive | undefined, inquiry: Inquiry, inquiryText: string, emailSent: Promise<boolean>): void {
-  if (!setting('FILEDROP_ENQUIRY_KEY')) return;
+  if (!setting('FILEDROP_CONNECTION_CODE')) return;
   start(keepAlive, INQUIRY, () => sendInquiry(inquiry, INQUIRY.log), inquiryText, emailSent);
 }
 

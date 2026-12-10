@@ -119,7 +119,7 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
   const sending = emailInquiry(first, last, email, text);
 
   // 4) Send the inquiry to FileDrop too, whether or not the email goes out
-  // (off until FILEDROP_ENQUIRY_KEY is set). It runs in the background and
+  // (off until FILEDROP_CONNECTION_CODE is set). It runs in the background and
   // never changes the answer. It starts now rather than after the email, so
   // it still runs if Resend hangs and the visitor gives up waiting.
   forwardToFileDrop(
