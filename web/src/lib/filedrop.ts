@@ -139,9 +139,10 @@ function fileDropUrl(): string | Failure {
 /** The Authorization header's value, or why the code can't be used. */
 function authorization(): string | Failure {
   const code = setting('FILEDROP_CONNECTION_CODE');
-  // FileDrop's codes are "web_" and 43 more characters. Checking the shape also
-  // keeps a pasted space or line break out of the header.
-  if (!/^web_[\x21-\x7e]{43}$/.test(code)) {
+  // FileDrop's codes are "web_" and 43 more characters. Checking the shape
+  // (the characters a Bearer token may hold) also keeps a pasted space, quote
+  // or line break out of the header.
+  if (!/^web_[\w.~+/=-]{43}$/.test(code)) {
     return {
       reason: 'FILEDROP_CONNECTION_CODE on the website is not a FileDrop connection code (web_ and 43 more characters).',
       todo: "Make a new code in FileDrop (Settings > Website Connections, Connect a Website, Annie's Havens) and set it as FILEDROP_CONNECTION_CODE on the annies-havens-web Worker.",
