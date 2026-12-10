@@ -25,10 +25,11 @@ CONTACT_FROM=Annie's Havens <noreply@annieshavens.ca>
 RESEND_WEBHOOK_SECRET=
 ALERT_TO=
 
-# Inquiries sent to FileDrop (src/lib/filedrop.ts). Off while the key is
-# unset. The key (whsec_...) comes from FileDrop; FILEDROP_URL is FileDrop's
-# address with no path (http:// is allowed only in local dev).
-FILEDROP_ENQUIRY_KEY=
+# Inquiries sent to FileDrop (src/lib/filedrop.ts). Off while the code is
+# unset. The connection code (web_...) is made by a FileDrop administrator in
+# Settings > Website Connections; FILEDROP_URL is FileDrop's address with no
+# path (http:// is allowed only in local dev).
+FILEDROP_CONNECTION_CODE=
 FILEDROP_URL=
 # Job applications to FileDrop as well: "on" once FileDrop takes them.
 FILEDROP_JOB_APPLICATIONS=

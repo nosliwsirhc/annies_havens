@@ -61,7 +61,7 @@ const ALERTS: Record<string, { title: string; happened: string; what: string; to
 
 
 // Resend's log is the only other copy of a lost email (besides FileDrop, once
-// FILEDROP_ENQUIRY_KEY is set).
+// FILEDROP_CONNECTION_CODE is set).
 const KEEP = 'Resend keeps emails for a limited time (30 days on the current plan), so copy out anything you need today.';
 
 // Today's date in Toronto, as YYYY-MM-DD.

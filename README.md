@@ -10,7 +10,7 @@ The whole site lives in [`web/`](./web).
 
 - **[Astro 7](https://astro.build/)** with static output, deployed to **Cloudflare Workers** through `@astrojs/cloudflare` 14. Pages are served from the Worker's static assets. Three API routes run in the Worker itself:
   - `web/src/pages/api/contact.ts`, the contact form. It checks **Cloudflare Turnstile**, validates the fields, and sends the inquiry through **Resend** to `recruitment@annieshavens.ca`.
-    Alongside the email, whether or not it is sent, the route also sends the inquiry to **FileDrop**, the agency's records system, in the background (`web/src/lib/filedrop.ts`), once `FILEDROP_ENQUIRY_KEY` is set. The request is signed with Standard Webhooks headers and retried for up to about 17 seconds. If FileDrop never takes it, `ALERT_TO` gets an email with the inquiry. The visitor's answer depends only on the email.
+    Alongside the email, whether or not it is sent, the route also sends the inquiry to **FileDrop**, the agency's records system, in the background (`web/src/lib/filedrop.ts`), once `FILEDROP_CONNECTION_CODE` is set. The request carries the website's FileDrop connection code and is retried for up to about 17 seconds. If FileDrop never takes it, `ALERT_TO` gets an email with the inquiry. The visitor's answer depends only on the email.
   - `web/src/pages/api/apply.ts`, the job application form on `/careers` (the same questions as the Safe Harbours site). It checks Turnstile and the résumé (PDF or Word, up to 10 MB) and emails the application, with the résumé attached, to `recruitment@annieshavens.ca`. Once FileDrop takes job applications (`FILEDROP_JOB_APPLICATIONS=on`), it also sends the application to FileDrop and uploads the résumé there, in the background.
   - `web/src/pages/api/resend-events.ts`, delivery alerts. Resend posts a webhook here when a site email bounces, fails, is suppressed or is reported as spam. The route then emails `ALERT_TO` with the lost inquiry.
 - **GA4** analytics, loaded only after the visitor accepts the cookie banner.
@@ -52,8 +52,8 @@ These live on the Worker, not in the repo, and persist across deploys. Set one w
 | `RESEND_WEBHOOK_SECRET` | The Resend webhook's signing secret (`whsec_...`). |
 | `ALERT_TO` | Where delivery alerts go: one address, or several separated by commas. Use an agency mailbox other than `CONTACT_TO`, so alerts still arrive when that address is the problem. |
 | `CONTACT_TO`, `CONTACT_FROM` | Optional. They default to `recruitment@annieshavens.ca` and `Annie's Havens <noreply@annieshavens.ca>`. |
-| `FILEDROP_ENQUIRY_KEY` | Optional. The signing key (`whsec_...`) FileDrop gives this website. While it is unset, inquiries are only emailed. Once set, each inquiry is also sent to FileDrop. |
-| `FILEDROP_URL` | Optional; needed once `FILEDROP_ENQUIRY_KEY` is set. FileDrop's address, such as `https://<FileDrop host>`, with no path. |
+| `FILEDROP_CONNECTION_CODE` | Optional. The connection code (`web_...`) an administrator makes in FileDrop under Settings > Website Connections, for the Annie's Havens agency. FileDrop shows it only once. While it is unset, inquiries are only emailed. Once set, each inquiry is also sent to FileDrop. If FileDrop answers 401, the code was removed there: make a new one and set it here. |
+| `FILEDROP_URL` | Optional; needed once `FILEDROP_CONNECTION_CODE` is set. FileDrop's address, such as `https://<FileDrop host>`, with no path. |
 | `FILEDROP_JOB_APPLICATIONS` | Optional. Set to `on` once FileDrop takes job applications (they come after its inquiries); until then the Careers form only emails. |
 
 ## When inquiries go missing
@@ -63,7 +63,7 @@ Resend answers a send to a suppressed address with a success, so the form says "
 1. In the [Resend dashboard](https://resend.com/emails), check each email's status.
 2. Under **Emails > Suppressions**, remove the address once it accepts mail again.
 3. Under **Webhooks**, check the endpoint's delivery log.
-4. Copy out anything you need promptly. Resend keeps emails for 30 days on the current plan. Unless FileDrop is set up (`FILEDROP_ENQUIRY_KEY`), nothing else stores inquiries.
+4. Copy out anything you need promptly. Resend keeps emails for 30 days on the current plan. Unless FileDrop is set up (`FILEDROP_CONNECTION_CODE`), nothing else stores inquiries.
 
 If an alert itself can't be delivered, the `CONTACT_TO` mailbox gets one notice a day saying that alerts are failing.
 
